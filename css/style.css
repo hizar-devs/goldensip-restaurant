@@ -290,7 +290,7 @@ textarea { resize: vertical; min-height: 70px; }
 
 /* ===== Deals ===== */
 .deals { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(212, 160, 23, .12), transparent 70%), var(--black); }
-.deal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 22px; }
+.deal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 18px; }
 .deal { position: relative; display: grid; grid-template-rows: 200px auto; background: var(--black-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: transform .25s, border-color .25s; }
 .deal:hover { transform: translateY(-5px); border-color: var(--gold); }
 .deal-imgs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
@@ -444,7 +444,7 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
 
 /* ===== Deals – clean, professional cards ===== */
 .deal-tabs { justify-content: center; margin: -6px 0 30px; }
-.deal-grid { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 24px; }
+.deal-grid { grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr)); gap: 18px; }
 .deal { display: flex; flex-direction: column; grid-template-rows: none; border-radius: 20px; border: 1px solid var(--line); background: var(--black-2); box-shadow: 0 12px 30px rgba(0, 0, 0, .25); transition: transform .3s, border-color .3s, box-shadow .3s; }
 .deal:hover { transform: translateY(-4px); border-color: rgba(212, 160, 23, .6); box-shadow: 0 20px 40px rgba(0, 0, 0, .4); }
 .deal[hidden] { display: none; }
@@ -553,3 +553,19 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
 /* ===== Ice cream ===== */
 .icecream { background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 214, 230, .06), transparent 70%), var(--black); }
 .icecream .card-img { aspect-ratio: 1 / 1; }
+
+/* ---------- medium deal cards ---------- */
+.deal-stage { height: 180px; }
+.deal-body { padding: 14px 18px 18px; gap: 8px; }
+.deal-body h3 { font-size: 21px; }
+.deal-price .now { font-size: 23px; }
+.deal-items { font-size: 13px; }
+
+/* ---------- coffee & chai ---------- */
+.coffee { background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(160, 110, 60, .10), transparent 70%), var(--black); }
+
+/* ---------- spin step in the cart ---------- */
+.cart-spin { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 4px; padding: 14px 16px; border: 1px dashed var(--gold); border-radius: 14px; background: rgba(212, 160, 23, .08); }
+.cart-spin b { display: block; color: var(--gold); font-size: 15px; }
+.cart-spin span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.cart-spin.won { border-style: solid; display: block; }

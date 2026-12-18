@@ -46,13 +46,14 @@
     </a>
     <nav id="navLinks" aria-label="Main">
       <a href="#top">Home</a>
-      <a href="#menu">Menu</a>
       <a href="#deals">Deals</a>
+      <a href="#menu">Menu</a>
       <a href="#drinks">Drinks</a>
+      <a href="#icecream">Ice Cream</a>
+      <a href="#coffee">Coffee</a>
       <a href="#cakes">Cakes</a>
-      <a href="#birthday">Birthday</a>
+      <a href="#spin">Spin &amp; Win</a>
       <a href="#reserve">Reserve</a>
-      <a href="#contact">Contact</a>
       <a href="#/track">Track Order</a>
     </nav>
     <button class="cart-btn" id="cartBtn" type="button" aria-label="Open cart">
@@ -114,6 +115,62 @@
     </div>
   </section>
 
+  <section class="section" id="menu">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Our Menu</p>
+        <h2>Crafted to be <i>remembered</i></h2>
+        <p class="muted">Choose a category, tap Add to Cart, then check out from your cart.</p>
+      </div>
+      <div class="filters" id="filters" role="toolbar" aria-label="Menu categories"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <section class="section drinks" id="drinks">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Special Drinks</p>
+        <h2>Sips worth the <i>gold</i></h2>
+        <p class="muted">Iced coffees, thick shakes and fresh coolers, made to order.</p>
+      </div>
+      <div class="menu-grid" id="drinksGrid"></div>
+    </div>
+  </section>
+
+  <section class="section icecream" id="icecream">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Ice Cream Parlour</p>
+        <h2>Every flavour, <i>every kind</i></h2>
+        <p class="muted">Cones, scoops, kulfi and sundaes. Cool down after a burger or treat yourself any time.</p>
+      </div>
+      <div class="menu-grid" id="iceGrid"></div>
+    </div>
+  </section>
+
+  <section class="section coffee" id="coffee">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Coffee &amp; Chai</p>
+        <h2>Freshly brewed, <i>every cup</i></h2>
+        <p class="muted">Espresso-based coffees first, then our slow-brewed Pakistani chai.</p>
+      </div>
+      <div class="menu-grid" id="coffeeGrid"></div>
+    </div>
+  </section>
+
+  <section class="section cakes" id="cakes">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Tea-time Cakes</p>
+        <h2>A slice for your <i>cup</i></h2>
+        <p class="muted">Fresh cakes to enjoy with your chai or coffee. Each one comes with our pairing suggestion.</p>
+      </div>
+      <div class="menu-grid" id="cakesGrid"></div>
+    </div>
+  </section>
+
   <section class="section spin" id="spin">
     <div class="wrap spin-grid">
       <div class="wheel-wrap">
@@ -129,51 +186,6 @@
         <div id="spinResult" aria-live="polite"></div>
         <p class="note">One spin per day on this device. Prize is valid for 24 hours, one offer per order. If you also have the birthday discount, the one that saves you more is used. Show your prize code when your order arrives.</p>
       </div>
-    </div>
-  </section>
-
-  <section class="section drinks" id="drinks">
-    <div class="wrap">
-      <div class="sec-head center">
-        <p class="eyebrow">Special Drinks</p>
-        <h2>Sips worth the <i>gold</i></h2>
-        <p class="muted">Iced coffees, thick shakes and fresh coolers, made to order.</p>
-      </div>
-      <div class="menu-grid" id="drinksGrid"></div>
-    </div>
-  </section>
-
-  <section class="section cakes" id="cakes">
-    <div class="wrap">
-      <div class="sec-head center">
-        <p class="eyebrow">Tea-time Cakes</p>
-        <h2>A slice for your <i>cup</i></h2>
-        <p class="muted">Fresh cakes to enjoy with your chai or coffee. Each one comes with our pairing suggestion.</p>
-      </div>
-      <div class="menu-grid" id="cakesGrid"></div>
-    </div>
-  </section>
-
-  <section class="section icecream" id="icecream">
-    <div class="wrap">
-      <div class="sec-head center">
-        <p class="eyebrow">Ice Cream Parlour</p>
-        <h2>Every flavour, <i>every kind</i></h2>
-        <p class="muted">Cones, scoops, kulfi and sundaes. Cool down after a burger or treat yourself any time.</p>
-      </div>
-      <div class="menu-grid" id="iceGrid"></div>
-    </div>
-  </section>
-
-  <section class="section" id="menu">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Our Menu</p>
-        <h2>Crafted to be <i>remembered</i></h2>
-        <p class="muted">Choose a category, tap Add to Cart, then check out from your cart.</p>
-      </div>
-      <div class="filters" id="filters" role="toolbar" aria-label="Menu categories"></div>
-      <div class="menu-grid" id="menuGrid"></div>
     </div>
   </section>
 
@@ -386,7 +398,7 @@
     </div>
     <div>
       <h4>Quick Links</h4>
-      <p><a href="#menu">Menu</a><br><a href="#deals">Deals</a><br><a href="#spin">Spin &amp; Win</a><br><a href="#drinks">Special Drinks</a><br><a href="#cakes">Tea-time Cakes</a><br><a href="#icecream">Ice Cream</a><br><a href="#birthday">Birthday Deal</a><br><a href="#reserve">Reserve a Table</a><br><a href="#/track">Track Order</a><br><a href="#/dashboard">Manager Dashboard</a></p>
+      <p><a href="#deals">Deals</a><br><a href="#menu">Menu</a><br><a href="#drinks">Special Drinks</a><br><a href="#icecream">Ice Cream</a><br><a href="#coffee">Coffee &amp; Chai</a><br><a href="#cakes">Tea-time Cakes</a><br><a href="#spin">Spin &amp; Win</a><br><a href="#contact">Contact</a><br><a href="#birthday">Birthday Deal</a><br><a href="#reserve">Reserve a Table</a><br><a href="#/track">Track Order</a><br><a href="#/dashboard">Manager Dashboard</a></p>
     </div>
   </div>
   <div class="wrap foot-bottom">
@@ -405,6 +417,7 @@
   <div class="drawer-body">
     <div id="cartItems"></div>
     <div id="cartTotals"></div>
+    <div id="cartSpin"></div>
     <form id="checkout" class="checkout" novalidate>
       <div class="seg" role="radiogroup" aria-label="Order type">
         <label><input type="radio" name="type" value="Delivery" checked> Delivery</label>

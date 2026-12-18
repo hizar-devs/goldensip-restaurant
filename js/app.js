@@ -25,7 +25,7 @@ const RESTAURANT = {
 };
 
 // ===== MENU =====
-const CATEGORIES = ["All", "Deals", "Burgers", "Pizza", "Fries & Sides", "Tea", "Coffee", "Cakes", "Ice Cream", "Drinks"];
+const CATEGORIES = ["All", "Burgers", "Drinks", "Ice Cream", "Coffee", "Tea", "Cakes", "Pizza", "Fries & Sides", "Deals"];
 
 const MENU = [
   { id: "smash",      cat: "Burgers",       name: "GoldenSip Smash Burger",   price: 749, img: "burger-classic",  badge: "Signature", desc: "Two smashed beef patties, melted cheddar, caramelised onions and our golden sauce." },
@@ -250,13 +250,17 @@ function cardHTML(m, i = 0) {
 }
 
 function renderMenu() {
-  const items = MENU.filter(m => activeCat === "All" || m.cat === activeCat);
+  // "All" follows the category order: burgers first, then drinks, ice cream, coffee...
+  const rank = c => CATEGORIES.indexOf(c);
+  const items = MENU.filter(m => activeCat === "All" || m.cat === activeCat)
+    .map((m, i) => [m, i]).sort((a, b) => rank(a[0].cat) - rank(b[0].cat) || a[1] - b[1]).map(([m]) => m);
   $("menuGrid").innerHTML = items.map(cardHTML).join("");
   // Special drinks section
   $("drinksGrid").innerHTML = MENU.filter(m => m.cat === "Drinks").map(cardHTML).join("");
   // Tea-time cakes section
   $("cakesGrid").innerHTML = MENU.filter(m => m.cat === "Cakes").map(cardHTML).join("");
   $("iceGrid").innerHTML = MENU.filter(m => m.cat === "Ice Cream").map(cardHTML).join("");
+  $("coffeeGrid").innerHTML = MENU.filter(m => m.cat === "Coffee").concat(MENU.filter(m => m.cat === "Tea")).map(cardHTML).join("");
 }
 
 /* ================= cart ================= */
@@ -273,6 +277,7 @@ function renderCart() {
     $("cartItems").innerHTML = emptyCartHTML;
     $("cartTotals").innerHTML = "";
     $("checkout").hidden = true;
+    $("cartSpin").innerHTML = "";
     return;
   }
   $("checkout").hidden = false;
@@ -300,6 +305,16 @@ function renderCart() {
       ${t.birthday && t.rate < RESTAURANT.birthday.bigDiscount ? `<p class="free-hint">Add ${money(RESTAURANT.birthday.bigOrderOver - t.sub)} more to get ${RESTAURANT.birthday.bigDiscount}% birthday discount.</p>` : ""}
     </div>`;
   $("addrRow").hidden = !isDelivery;
+  renderCartSpin();
+}
+
+// Spin & Win step shown in the cart, just before the payment details
+function renderCartSpin() {
+  const r = activeReward();
+  $("cartSpin").innerHTML = r
+    ? `<div class="cart-spin won"><b>🎁 ${esc(r.prize.label)}</b><span>Spin prize · code ${esc(r.code)}</span></div>`
+    : spunToday() ? ""
+    : `<div class="cart-spin"><div><b>🎡 Spin before you pay</b><span>One free spin a day. Win up to 15% off or a free treat.</span></div><button class="btn btn-gold btn-sm" type="button" data-cartspin>Spin now</button></div>`;
 }
 
 function openCart(open) {
@@ -571,9 +586,11 @@ function route() {
 
 /* ================= events ================= */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-inc],[data-dec],[data-cat],[data-dfilter],[data-advance],[data-cancel],[data-unbook],[data-photo],[data-bday],[data-dealtab],#newOrderBtn,#goTrack");
+  const t = e.target.closest("[data-inc],[data-dec],[data-cat],[data-dfilter],[data-advance],[data-cancel],[data-unbook],[data-photo],[data-bday],[data-dealtab],#newOrderBtn,#goTrack,[data-cartspin],[data-opencart]");
   if (!t) return;
-  if (t.dataset.cat) { activeCat = t.dataset.cat; renderFilters(); renderMenu(); }
+  if (t.hasAttribute("data-cartspin")) { openCart(false); $("spin").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  else if (t.hasAttribute("data-opencart")) openCart(true);
+  else if (t.dataset.cat) { activeCat = t.dataset.cat; renderFilters(); renderMenu(); }
   else if (t.dataset.inc) {
     const was = cart[t.dataset.inc] || 0;
     setQty(t.dataset.inc, was + 1);
@@ -797,7 +814,7 @@ function renderSpin() {
       <b class="prize-name">${esc(r.prize.label)}</b>
       <span class="prize-code">Code <code>${esc(r.code)}</code></span>
       <p>Applied to your cart automatically${r.prize.min ? ` on orders of ${money(r.prize.min)} or more` : ""}. Valid for the next ${hrs} hour${hrs > 1 ? "s" : ""}.</p>
-      <a class="btn btn-gold btn-sm" href="#menu">Order now</a>
+      ${cartLines().length ? `<button class="btn btn-gold btn-sm" type="button" data-opencart>Continue to payment</button>` : `<a class="btn btn-gold btn-sm" href="#menu">Order now</a>`}
     </div>`;
   } else if (spun) {
     $("spinResult").innerHTML = `<div class="prize-card used"><b class="prize-name">Prize used</b><p>Thanks for ordering! You can spin again tomorrow.</p></div>`;
