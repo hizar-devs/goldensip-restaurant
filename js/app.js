@@ -67,6 +67,20 @@ const MENU = [
   { id: "familyfeast", cat: "Deals", num: "06", group: "family", serves: 4, name: "Family Feast",        price: 5999, img: "burger-classic", imgs: ["burger-classic", "wings", "fries", "drink-mojito"], badge: "Family Size", models: ["burger", "wings", "fries", "drink"],    includes: [["smash", 4], ["wings", 2], ["perifries", 4], ["mojito", 4]], desc: "Feeds the whole family: burgers, wings, fries and drinks." }
 ];
 
+// ===== SPIN & WIN prizes =====
+// weight = how often it comes up (higher = more often). min = smallest order (before discount) to use it.
+const SPIN_PRIZES = [
+  { id: "off5",     label: "5% Off",               wheel: ["5%", "OFF"],      type: "pct",      value: 5,  min: 0,    weight: 24 },
+  { id: "chai",     label: "Free Kashmiri Chai",   wheel: ["FREE", "CHAI"],   type: "item",     item: "kashmiri",   min: 800,  weight: 12 },
+  { id: "off10",    label: "10% Off",              wheel: ["10%", "OFF"],     type: "pct",      value: 10, min: 1000, weight: 18 },
+  { id: "delivery", label: "Free Delivery",        wheel: ["FREE", "DELIVERY"], type: "delivery", min: 0,  weight: 16 },
+  { id: "fries",    label: "Free Peri Peri Fries", wheel: ["FREE", "FRIES"],  type: "item",     item: "perifries",  min: 1200, weight: 8 },
+  { id: "off15",    label: "15% Off",              wheel: ["15%", "OFF"],     type: "pct",      value: 15, min: 2000, weight: 4 },
+  { id: "brownie",  label: "Free Fudge Brownie",   wheel: ["FREE", "BROWNIE"], type: "item",    item: "brownie",    min: 800,  weight: 10 },
+  { id: "coffee",   label: "Free Cappuccino",      wheel: ["FREE", "COFFEE"], type: "item",     item: "cappuccino", min: 1000, weight: 8 }
+];
+const SPIN_VALID_HOURS = 24;
+
 // Work out each deal's normal price from its items, so the savings are always correct
 MENU.forEach(m => {
   if (m.includes) m.was = m.includes.reduce((sum, [id, q]) => sum + MENU.find(x => x.id === id).price * q, 0);
@@ -143,11 +157,40 @@ function cartTotals() {
   const sub = cartLines().reduce((a, l) => a + l.item.price * l.qty, 0);
   const delivery = document.querySelector('input[name="type"]:checked')?.value === "Delivery"
     && sub > 0 && sub < RESTAURANT.freeDeliveryOver ? RESTAURANT.deliveryFee : 0;
-  const birthday = !!$("cBday")?.checked && sub > 0;
-  const rate = birthday ? birthdayRate(sub) : 0;
-  const discount = Math.round(sub * rate / 100);
-  return { sub, delivery, birthday, rate, discount, total: sub - discount + delivery };
+  let birthday = !!$("cBday")?.checked && sub > 0;
+  let rate = birthday ? birthdayRate(sub) : 0;
+  let discount = Math.round(sub * rate / 100);
+
+  // Spin & Win prize (one offer per order: the one that saves more is used)
+  const r = activeReward();
+  let reward = null, rewardHint = "";
+  if (r && sub > 0) {
+    const p = r.prize, isDelivery = document.querySelector('input[name="type"]:checked')?.value === "Delivery";
+    if (sub < p.min) rewardHint = `Add ${money(p.min - sub)} more to use your spin prize: ${p.label}.`;
+    else if (p.type === "delivery" && !isDelivery) rewardHint = "Your Free Delivery prize works on delivery orders.";
+    else {
+      const value = p.type === "pct" ? Math.round(sub * p.value / 100) : p.type === "item" ? findItem(p.item).price : delivery;
+      if (p.type === "delivery" && !delivery) rewardHint = "Delivery is already free on this order, so your prize is saved for later.";
+      else if (birthday && discount >= value) rewardHint = "Your birthday discount saves more, so it is used instead of your spin prize.";
+      else {
+        reward = { ...r, value, freeItem: p.type === "item" ? findItem(p.item).name : "" };
+        if (birthday) { rewardHint = "Your spin prize saves more than the birthday discount, so it is used instead."; birthday = false; rate = 0; discount = 0; }
+      }
+    }
+  }
+  const rewardDisc = reward && reward.prize.type === "pct" ? reward.value : 0;
+  const finalDelivery = reward && reward.prize.type === "delivery" ? 0 : delivery;
+  return { sub, delivery: finalDelivery, birthday, rate, discount, reward, rewardDisc, rewardHint, total: sub - discount - rewardDisc + finalDelivery };
 }
+
+/* ================= spin & win ================= */
+function activeReward() {
+  const r = load("gs-spin", null);
+  if (!r || r.used || Date.now() - r.wonAt > SPIN_VALID_HOURS * 3600e3) return null;
+  const prize = SPIN_PRIZES.find(p => p.id === r.prizeId);
+  return prize ? { ...r, prize } : null;
+}
+const spunToday = () => { const r = load("gs-spin", null); return !!r && new Date(r.wonAt).toDateString() === new Date().toDateString(); };
 
 function setQty(id, qty) {
   if (qty > 0) cart[id] = qty; else delete cart[id];
@@ -227,8 +270,12 @@ function renderCart() {
   $("cartTotals").innerHTML = `<div class="totals">
       <div><span>Subtotal</span><span>${money(t.sub)}</span></div>
       ${t.discount ? `<div class="disc"><span>🎂 Birthday discount (${t.rate}%)</span><span>− ${money(t.discount)}</span></div>` : ""}
+      ${t.reward && t.reward.prize.type === "pct" ? `<div class="disc"><span>🎁 Spin prize (${t.reward.prize.value}% off)</span><span>− ${money(t.rewardDisc)}</span></div>` : ""}
+      ${t.reward && t.reward.prize.type === "item" ? `<div class="disc"><span>🎁 Spin prize: ${esc(t.reward.freeItem)}</span><span>Free</span></div>` : ""}
+      ${t.reward && t.reward.prize.type === "delivery" ? `<div class="disc"><span>🎁 Spin prize: Free delivery</span><span>− ${money(t.reward.value)}</span></div>` : ""}
       <div><span>Delivery</span><span>${isDelivery ? (t.delivery ? money(t.delivery) : "Free") : "Pickup"}</span></div>
       <div class="grand"><span>Total</span><span>${money(t.total)}</span></div>
+      ${t.rewardHint ? `<p class="free-hint">🎁 ${esc(t.rewardHint)}</p>` : ""}
       ${!isOpenNow() ? `<p class="closed-note">We are closed right now (open ${hoursText(new Date().getDay())}). You can still send your order and we will confirm it when we open.</p>` : ""}
       ${isDelivery && left > 0 ? `<p class="free-hint">Add ${money(left)} more for free delivery.</p>` : ""}
       ${t.birthday && t.rate < RESTAURANT.birthday.bigDiscount ? `<p class="free-hint">Add ${money(RESTAURANT.birthday.bigOrderOver - t.sub)} more to get ${RESTAURANT.birthday.bigDiscount}% birthday discount.</p>` : ""}
@@ -273,6 +320,7 @@ function placeOrder(e) {
     items: cartLines().map(l => ({ id: l.item.id, name: l.item.name, price: l.item.price, qty: l.qty })),
     subtotal: t.sub, delivery: t.delivery, total: t.total,
     birthday: t.birthday, discountRate: t.rate, discount: t.discount,
+    spin: t.reward ? { code: t.reward.code, label: t.reward.prize.label, type: t.reward.prize.type, off: t.rewardDisc, freeItem: t.reward.freeItem, value: t.reward.value } : null,
     status: "received"
   };
   orders.unshift(order);
@@ -284,6 +332,8 @@ function placeOrder(e) {
     `Type: ${type}`,
     ...order.items.map(i => `${i.qty} x ${i.name} = ${money(i.price * i.qty)}`),
     `Subtotal: ${money(order.subtotal)}`,
+    order.spin ? `SPIN & WIN PRIZE: ${order.spin.label}${order.spin.off ? ` (-${money(order.spin.off)})` : ""} – code ${order.spin.code}` : "",
+    order.spin && order.spin.freeItem ? `+ 1 x ${order.spin.freeItem} FREE (spin prize)` : "",
     order.discount ? `BIRTHDAY DISCOUNT (${order.discountRate}%): -${money(order.discount)} (customer will show ID with date of birth)` : "",
     `Delivery: ${type === "Pickup" ? "Pickup" : order.delivery ? money(order.delivery) : "Free"}`,
     `TOTAL: ${money(order.total)}`,
@@ -296,6 +346,7 @@ function placeOrder(e) {
   const waUrl = `https://wa.me/${RESTAURANT.whatsapp}?text=${encodeURIComponent(msg)}`;
   window.open(waUrl, "_blank", "noopener");
 
+  if (order.spin) { const r = load("gs-spin", null); if (r) { r.used = true; store("gs-spin", r); } renderSpin(); }
   cart = {};
   saveCart();
   $("checkout").reset();
@@ -342,6 +393,7 @@ function renderTrack(id) {
     <ul class="lines">
       ${o.items.map(i => `<li><span>${i.qty} × ${esc(i.name)}</span><span>${money(i.price * i.qty)}</span></li>`).join("")}
       ${o.discount ? `<li><span>🎂 Birthday discount (${o.discountRate}%)</span><span>− ${money(o.discount)}</span></li>` : ""}
+      ${o.spin ? `<li><span>🎁 Spin prize: ${esc(o.spin.label)}</span><span>${o.spin.off ? "− " + money(o.spin.off) : o.spin.freeItem ? "Free" : "Free delivery"}</span></li>` : ""}
       <li><span>Delivery</span><span>${o.type === "Pickup" ? "Pickup" : o.delivery ? money(o.delivery) : "Free"}</span></li>
       <li class="total"><span>Total</span><span>${money(o.total)}</span></li>
     </ul>
@@ -437,7 +489,7 @@ function renderDashboard() {
         <h3>${o.id} <span class="pill s-${o.status}">${statusLabel(o.status, o.type)}</span></h3>
         <span class="order-meta">${new Date(o.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${new Date(o.createdAt).toLocaleDateString()}</span>
       </div>
-      <div class="order-meta"><b style="color:var(--cream)">${esc(o.name)}</b> · ${esc(o.phone)} · ${esc(o.type)} · ${esc(o.payment)}${o.discount ? ` · <span style="color:var(--gold)">🎂 Birthday −${o.discountRate}%</span>` : ""}${o.address ? `<br>${esc(o.address)}` : ""}${o.note ? `<br>Note: ${esc(o.note)}` : ""}</div>
+      <div class="order-meta"><b style="color:var(--cream)">${esc(o.name)}</b> · ${esc(o.phone)} · ${esc(o.type)} · ${esc(o.payment)}${o.discount ? ` · <span style="color:var(--gold)">🎂 Birthday −${o.discountRate}%</span>` : ""}${o.spin ? ` · <span style="color:var(--gold)">🎁 ${esc(o.spin.label)} (${esc(o.spin.code)})</span>` : ""}${o.address ? `<br>${esc(o.address)}` : ""}${o.note ? `<br>Note: ${esc(o.note)}` : ""}</div>
       <div class="order-items">${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join(", ")} · <b style="color:var(--gold)">${money(o.total)}</b></div>
       ${o.status === "cancelled" ? "" : `<div class="order-actions">
         ${next ? `<button class="btn btn-gold" type="button" data-advance="${o.id}">Mark: ${statusLabel(next, o.type)}</button>` : ""}
@@ -689,6 +741,95 @@ renderMenu();
 renderDeals();
 renderCart();
 route();
+
+/* ================= spin & win wheel ================= */
+const SEG = 360 / SPIN_PRIZES.length;
+let wheelTurn = 0, spinning = false;
+
+function buildWheel() {
+  const pt = (deg, r) => { const a = deg * Math.PI / 180; return [(Math.sin(a) * r).toFixed(2), (-Math.cos(a) * r).toFixed(2)]; };
+  const colors = [["#1a0f0a", "#e8bd45"], ["#d4a017", "#1a0f0a"], ["#2f1f16", "#fff7ed"], ["#e8bd45", "#1a0f0a"]];
+  const segs = SPIN_PRIZES.map((p, i) => {
+    const a0 = i * SEG, a1 = a0 + SEG, [x0, y0] = pt(a0, 100), [x1, y1] = pt(a1, 100);
+    const [bg, fg] = colors[i % colors.length];
+    const mid = a0 + SEG / 2;
+    return `<path d="M0 0 L${x0} ${y0} A100 100 0 0 1 ${x1} ${y1} Z" fill="${bg}" stroke="rgba(212,160,23,.55)" stroke-width=".6"/>
+      <g transform="rotate(${mid})"><text y="-66" fill="${fg}" text-anchor="middle" class="w-big">${p.wheel[0]}</text><text y="-53" fill="${fg}" text-anchor="middle" class="w-small">${p.wheel[1]}</text></g>`;
+  }).join("");
+  const bulbs = Array.from({ length: 24 }, (_, i) => { const [x, y] = pt(i * 15, 107); return `<circle cx="${x}" cy="${y}" r="2.6" class="bulb ${i % 2 ? "b2" : "b1"}"/>`; }).join("");
+  $("wheel").innerHTML = `<svg viewBox="-116 -116 232 232" aria-hidden="true">
+      <defs><radialGradient id="rimG"><stop offset=".85" stop-color="#3a2414"/><stop offset="1" stop-color="#1a0f0a"/></radialGradient></defs>
+      <circle r="114" fill="url(#rimG)" stroke="#d4a017" stroke-width="2"/>
+      <g class="wheel-rot" id="wheelRot">${segs}<circle r="100" fill="none" stroke="#d4a017" stroke-width="1.5"/></g>
+      ${bulbs}
+    </svg>`;
+}
+
+function renderSpin() {
+  const r = activeReward(), spun = spunToday();
+  $("spinBtn").disabled = spun || spinning;
+  $("spinBtn").innerHTML = spun ? "<small>Come back</small>tomorrow" : "SPIN";
+  $("fabGift").classList.toggle("has-prize", !!r);
+  $("fabGift").querySelector("span").textContent = r ? "Your prize" : "Spin & Win";
+  if (r) {
+    const hrs = Math.max(1, Math.round((r.wonAt + SPIN_VALID_HOURS * 3600e3 - Date.now()) / 3600e3));
+    $("spinResult").innerHTML = `<div class="prize-card">
+      <span class="prize-kicker">You won</span>
+      <b class="prize-name">${esc(r.prize.label)}</b>
+      <span class="prize-code">Code <code>${esc(r.code)}</code></span>
+      <p>Applied to your cart automatically${r.prize.min ? ` on orders of ${money(r.prize.min)} or more` : ""}. Valid for the next ${hrs} hour${hrs > 1 ? "s" : ""}.</p>
+      <a class="btn btn-gold btn-sm" href="#menu">Order now</a>
+    </div>`;
+  } else if (spun) {
+    $("spinResult").innerHTML = `<div class="prize-card used"><b class="prize-name">Prize used</b><p>Thanks for ordering! You can spin again tomorrow.</p></div>`;
+  } else $("spinResult").innerHTML = "";
+}
+
+function pickPrize() {
+  const total = SPIN_PRIZES.reduce((a, p) => a + p.weight, 0);
+  let n = Math.random() * total;
+  return SPIN_PRIZES.findIndex(p => (n -= p.weight) < 0);
+}
+
+function spinWheel() {
+  if (spinning || spunToday()) return;
+  spinning = true;
+  $("spinBtn").disabled = true;
+  const i = pickPrize(), centre = i * SEG + SEG / 2;
+  const jitter = (Math.random() - .5) * SEG * .6;
+  const current = ((wheelTurn % 360) + 360) % 360;
+  wheelTurn += 360 * 6 + ((360 - centre - current) % 360 + 360) % 360 + jitter;
+  const rot = $("wheelRot");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  rot.style.transition = reduce ? "none" : "transform 5.2s cubic-bezier(.12, .7, .08, 1)";
+  rot.style.transform = `rotate(${wheelTurn}deg)`;
+  $("wheel").classList.add("spinning");
+  setTimeout(() => {
+    spinning = false;
+    $("wheel").classList.remove("spinning");
+    const code = "GS-" + SPIN_PRIZES[i].id.toUpperCase().slice(0, 4) + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    store("gs-spin", { prizeId: SPIN_PRIZES[i].id, code, wonAt: Date.now(), used: false });
+    renderSpin();
+    renderCart();
+    confetti();
+    toast("🎉 You won " + SPIN_PRIZES[i].label + "!");
+  }, reduce ? 300 : 5400);
+}
+
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const cols = ["#d4a017", "#e8bd45", "#fff7ed", "#a87d0e", "#f3e6d4"];
+  box.innerHTML = Array.from({ length: 90 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};animation-delay:${Math.random() * .6}s;animation-duration:${2.2 + Math.random() * 1.8}s;--r:${Math.random() * 720 - 360}deg;--x:${(Math.random() - .5) * 200}px;width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px"></i>`).join("");
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4500);
+}
+
+$("spinBtn").addEventListener("click", spinWheel);
+$("spinPrizes").innerHTML = SPIN_PRIZES.map(p => `<li>${esc(p.label)}${p.min ? ` <small>on ${money(p.min)}+</small>` : ""}</li>`).join("");
+buildWheel();
+renderSpin();
 
 /* ================= welcome screen ================= */
 (function welcome() {

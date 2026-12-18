@@ -14,6 +14,7 @@ A complete restaurant website for **GoldenSip**, built with plain **HTML, CSS an
 - **8 combo deals** – clean numbered deal cards with savings, "Serves 1/2/4", the items included and tabs (For 1, For 2, Family), including Chai & Cake and Coffee & Cake
 - **3D deal models** – every deal shows its food as swinging 3D models (burger, fries, Kashmiri chai, cappuccino, wings, cold drinks, cake slices) built with three.js; drag to spin
 - **Cart & checkout** – delivery or pickup, free delivery over Rs 2,000, orders sent straight to the restaurant on WhatsApp
+- **Spin & Win** – a lit-up prize wheel with one free spin a day; prizes (5–15% off, free delivery, free chai, fries, brownie or cappuccino) get a code and are applied to the cart automatically
 - **Birthday deal** – 10% off, or 12% off for 10+ guests or orders of Rs 5,000+
 - **Track Order** – order number with a live status timeline
 - **Manager Dashboard** – PIN protected; orders, revenue, best sellers, status updates and table reservations
@@ -38,6 +39,7 @@ Everything the owner needs to edit is at the top of [`js/app.js`](js/app.js):
 | `openHours` | Opening hours (used by the Open/Closed badge, footer and bookings) |
 | `deliveryFee`, `freeDeliveryOver` | Delivery pricing |
 | `birthday` | Birthday discount percentages and limits |
+| `SPIN_PRIZES` | Spin & Win prizes, how often each comes up (`weight`) and the minimum order (`min`) |
 | `managerPin` | Dashboard PIN |
 | `MENU` | Menu items, prices, photos and deals (a deal's normal price is calculated from its `includes`) |
 
@@ -45,6 +47,7 @@ Everything the owner needs to edit is at the top of [`js/app.js`](js/app.js):
 
 - Orders and the dashboard are stored in the browser (`localStorage`). Orders reach the restaurant through WhatsApp; a shared, multi-device dashboard would need a backend database.
 - The dashboard PIN keeps casual visitors out but is not real security.
+- Spin & Win is limited to one spin per day per browser. Someone could clear their browser data to spin again, so check the prize code in the WhatsApp order.
 - Food and interior photos are from [Unsplash](https://unsplash.com) and are placeholders for the restaurant's own photos.
 
 ## Built with
