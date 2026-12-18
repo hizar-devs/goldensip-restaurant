@@ -447,3 +447,64 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
 @media (max-width: 860px) { .inside-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 280px 200px 200px; } .inside-grid .in-big { grid-column: span 2; grid-row: auto; } .inside-grid button:nth-child(4) { grid-column: auto; } }
 @media (max-width: 480px) { .inside-grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: 220px; } .inside-grid .in-big { grid-column: auto; } }
 .closed-note { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 13px; background: rgba(255, 140, 120, .1); color: #ffb3a4; }
+
+/* ===== Deals – bold fast-food promo cards ===== */
+.deal-tabs { justify-content: center; margin: -6px 0 28px; }
+.deal-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 24px; }
+.deal { display: flex; flex-direction: column; grid-template-rows: none; border-radius: 22px; border: 1px solid rgba(212, 160, 23, .35); background: linear-gradient(180deg, #24160f, #1a0f0a); box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+.deal:hover { transform: translateY(-6px); border-color: var(--gold); box-shadow: 0 24px 50px rgba(0, 0, 0, .5), 0 0 0 1px var(--gold); }
+.deal[hidden] { display: none; }
+
+/* sunburst stage behind the 3D food */
+.deal-stage { position: relative; height: 250px; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 62%, rgba(255, 214, 102, .55), rgba(212, 160, 23, .25) 28%, transparent 62%),
+    repeating-conic-gradient(from 0deg at 50% 62%, rgba(212, 160, 23, .22) 0deg 7deg, rgba(212, 160, 23, 0) 7deg 15deg),
+    linear-gradient(180deg, #3a2414, #1f130c); }
+.deal-stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-conic-gradient(from 0deg at 50% 62%, rgba(212, 160, 23, .12) 0deg 7deg, transparent 7deg 15deg); animation: spinRays 40s linear infinite; transform-origin: 50% 62%; }
+@keyframes spinRays { to { transform: rotate(360deg); } }
+.deal-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(transparent, #24160f); pointer-events: none; }
+.deal-3d { position: absolute; inset: 0; height: auto; }
+.deal-3d.has-3d { background: none; }
+.deal-imgs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 100%; }
+.deal-imgs img { height: 250px; }
+
+.deal-num { position: absolute; top: 16px; left: 0; z-index: 3; padding: 6px 16px 6px 18px; background: var(--gold); color: var(--black); font-family: Anton, var(--sans); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; border-radius: 0 999px 999px 0; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+.deal-num b { font-weight: 400; font-size: 20px; margin-left: 2px; }
+.deal-tag { position: absolute; top: 58px; left: 18px; z-index: 3; padding: 3px 10px; border-radius: 6px; background: #1a0f0a; color: var(--gold); border: 1px solid var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+
+/* starburst "Save" badge */
+.deal .deal-save { position: absolute; top: 12px; right: 12px; z-index: 3; width: 92px; height: 92px; display: grid; place-content: center; text-align: center; color: var(--black); background: var(--gold-2); border-radius: 0; box-shadow: none; transform: rotate(0);
+  clip-path: polygon(50% 0%, 61% 11%, 75% 6%, 79% 21%, 94% 25%, 89% 39%, 100% 50%, 89% 61%, 94% 75%, 79% 79%, 75% 94%, 61% 89%, 50% 100%, 39% 89%, 25% 94%, 21% 79%, 6% 75%, 11% 61%, 0% 50%, 11% 39%, 6% 25%, 21% 21%, 25% 6%, 39% 11%);
+  animation: pop 2.4s ease-in-out infinite; }
+.deal .deal-save span { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
+.deal .deal-save b { font-family: Anton, var(--sans); font-weight: 400; font-size: 17px; line-height: 1.1; }
+@keyframes pop { 50% { transform: scale(1.07) rotate(6deg); } }
+
+.deal-body { padding: 4px 22px 22px; gap: 12px; }
+.deal-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.deal-body h3 { font-family: Anton, var(--sans); font-weight: 400; font-size: 30px; letter-spacing: .02em; text-transform: uppercase; line-height: 1.05; }
+.serves { flex: none; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(212, 160, 23, .14); color: var(--gold); font-size: 12px; font-weight: 600; }
+.serves svg { width: 14px; height: 14px; }
+.deal-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; flex: 1; }
+.deal-items li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: var(--cream-2); padding-bottom: 6px; border-bottom: 1px dashed rgba(212, 160, 23, .18); }
+.deal-items li:last-child { border-bottom: 0; }
+.deal-items b { min-width: 28px; color: var(--gold); font-family: Anton, var(--sans); font-weight: 400; font-size: 16px; }
+.deal-price .now { font-family: Anton, var(--sans); font-size: 42px; line-height: 1; color: var(--gold); letter-spacing: .01em; }
+.deal-price .now small { font-size: 20px; margin-right: 4px; vertical-align: 12px; }
+.deal-price s { margin-left: 10px; color: var(--muted); font-size: 15px; }
+.deal-add { width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--gold-2), var(--gold) 55%, var(--gold-dark)); color: var(--black); font-family: Anton, var(--sans); font-size: 19px; letter-spacing: .1em; text-transform: uppercase; box-shadow: 0 10px 24px rgba(212, 160, 23, .25); transition: transform .2s, box-shadow .2s; }
+.deal-add:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(212, 160, 23, .4); }
+.deal-btn .qty { width: 100%; justify-content: space-between; border-radius: 14px; padding: 6px; }
+.deal-btn .qty button { width: 44px; height: 40px; border-radius: 10px; }
+.deal-btn .qty span { font-family: Anton, var(--sans); font-size: 20px; }
+.drag-hint { left: auto; right: 14px; bottom: 14px; z-index: 3; }
+
+/* deal photo collage in the menu grid */
+.card-img .collage { display: grid; height: 100%; gap: 2px; background: var(--black); }
+.collage.c2 { grid-template-columns: 1fr 1fr; }
+.collage.c3 { grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; }
+.collage.c3 img:first-child { grid-row: span 2; }
+.collage.c4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.card-img .collage img { width: 100%; height: 100%; object-fit: cover; }
+.deal-body { flex: 1; }

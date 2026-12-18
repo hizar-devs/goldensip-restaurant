@@ -48,10 +48,20 @@ const MENU = [
   { id: "lemonade",    cat: "Drinks", name: "Fresh Lemonade",        price: 299, img: "drink-lemonade",   desc: "Squeezed lemons, a hint of rosemary and ice." },
   { id: "berryblast",  cat: "Drinks", name: "Berry Blast Smoothie",  price: 499, img: "drink-berry",      desc: "Mixed berries, yogurt and honey, blended thick." },
   // Deals: "was" is the normal price of the items bought separately
-  { id: "goldencombo", cat: "Deals", name: "Golden Combo",        price: 1299, was: 1497, img: "hero-burger", imgs: ["burger-classic", "fries", "chai-spiced"], badge: "Best Value", desc: "GoldenSip Smash Burger + Peri Peri Loaded Fries + Kashmiri Chai." },
-  { id: "chaibreak",   cat: "Deals", name: "Chai & Fries Break",  price: 649,  was: 748,  img: "fries",       imgs: ["chai-spiced", "fries"], desc: "Kashmiri Chai + Peri Peri Loaded Fries. The perfect afternoon break." },
-  { id: "coffeedate",  cat: "Deals", name: "Coffee Date for Two", price: 999,  was: 1147, img: "coffee-cheers", imgs: ["coffee-cheers", "wings"], desc: "2 Classic Cappuccinos + Hot Wings (6 pcs) to share." }
+  // includes: [menu item id, quantity]. The "was" price is worked out from these.
+  // models: which 3D models show on the deal card (burger, fries, chai, cappuccino, wings, drink, coldcoffee)
+  { id: "goldencombo", cat: "Deals", num: "01", group: "solo",   serves: 1, name: "Golden Combo",        price: 1299, img: "hero-burger",   imgs: ["burger-classic", "fries", "chai-spiced"],           badge: "Best Value", models: ["burger", "fries", "chai"],                  includes: [["smash", 1], ["perifries", 1], ["kashmiri", 1]], desc: "Our signature burger meal with Kashmiri chai." },
+  { id: "lunchbox",    cat: "Deals", num: "02", group: "solo",   serves: 1, name: "Lunch Box Deal",      price: 1149, img: "burger-zinger", imgs: ["burger-zinger", "fries", "drink-mojito"],           badge: "Lunch Special", models: ["burger", "fries", "drink"],          includes: [["crispy", 1], ["perifries", 1], ["mojito", 1]], desc: "A crispy chicken lunch with a cold mint mojito." },
+  { id: "chaibreak",   cat: "Deals", num: "03", group: "solo",   serves: 1, name: "Chai & Fries Break",  price: 649,  img: "fries",         imgs: ["chai-spiced", "fries"],                             models: ["chai", "fries"],                                             includes: [["kashmiri", 1], ["perifries", 1]], desc: "The perfect afternoon break." },
+  { id: "coffeedate",  cat: "Deals", num: "04", group: "duo",    serves: 2, name: "Coffee Date for Two", price: 999,  img: "coffee-cheers", imgs: ["coffee-cheers", "wings"],                           models: ["cappuccino", "wings", "cappuccino"],                         includes: [["cappuccino", 2], ["wings", 1]], desc: "Two cappuccinos and wings to share." },
+  { id: "duodeal",     cat: "Deals", num: "05", group: "duo",    serves: 2, name: "Duo Deal",            price: 2599, img: "hero-burger",   imgs: ["burger-classic", "fries", "drink-icedcoffee"],      badge: "Popular", models: ["burger", "fries", "coldcoffee", "burger"],  includes: [["smash", 2], ["perifries", 2], ["coldcoffee", 2]], desc: "Two full smash burger meals with cold coffee." },
+  { id: "familyfeast", cat: "Deals", num: "06", group: "family", serves: 4, name: "Family Feast",        price: 5999, img: "burger-classic", imgs: ["burger-classic", "wings", "fries", "drink-mojito"], badge: "Family Size", models: ["burger", "wings", "fries", "drink"],    includes: [["smash", 4], ["wings", 2], ["perifries", 4], ["mojito", 4]], desc: "Feeds the whole family: burgers, wings, fries and drinks." }
 ];
+
+// Work out each deal's normal price from its items, so the savings are always correct
+MENU.forEach(m => {
+  if (m.includes) m.was = m.includes.reduce((sum, [id, q]) => sum + MENU.find(x => x.id === id).price * q, 0);
+});
 
 const GALLERY = [
   ["cafe", "Our café"],
@@ -153,13 +163,13 @@ function cardHTML(m, i = 0) {
   const qty = cart[m.id] || 0;
   return `<article class="card" style="animation-delay:${i * 40}ms">
       <div class="card-img">
-        <img src="${imgSrc(m.img)}" alt="${esc(m.name)}" loading="lazy" width="640" height="480">
+        ${m.imgs ? `<div class="collage c${Math.min(m.imgs.length, 4)}">${m.imgs.slice(0, 4).map(i => `<img src="${imgSrc(i)}" alt="" loading="lazy" width="320" height="240">`).join("")}</div>` : `<img src="${imgSrc(m.img)}" alt="${esc(m.name)}" loading="lazy" width="640" height="480">`}
         ${m.badge ? `<span class="badge">${esc(m.badge)}</span>` : ""}
       </div>
       <div class="card-body">
         <span class="card-cat">${esc(m.cat)}</span>
         <h3>${esc(m.name)}</h3>
-        <p>${esc(m.desc)}</p>
+        <p>${m.includes ? esc(m.includes.map(([id, q]) => `${q} × ${findItem(id).name}`).join(", ")) : esc(m.desc)}</p>
         <div class="card-foot">
           <span class="price">${money(m.price)}${m.was ? ` <s style="display:block;font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400">${money(m.was)}</s>` : ""}</span>
           ${qty ? qtyControl(m.id, qty) : `<button class="add-btn" type="button" data-inc="${m.id}">Add to Cart</button>`}
@@ -331,22 +341,36 @@ function renderTrack(id) {
 // Deal cards are built once (so their 3D models keep running); only the buttons update.
 function dealButton(d) {
   const qty = cart[d.id] || 0;
-  return qty ? qtyControl(d.id, qty) : `<button class="add-btn" type="button" data-inc="${d.id}">Add to Cart</button>`;
+  return qty ? qtyControl(d.id, qty) : `<button class="deal-add" type="button" data-inc="${d.id}">Add to Cart</button>`;
 }
+const DEAL_TABS = [["all", "All Deals"], ["solo", "For 1"], ["duo", "For 2"], ["family", "Family"]];
+let dealTab = "all";
+const personIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>`;
+
 function renderDeals() {
   const deals = MENU.filter(m => m.cat === "Deals");
   if (!$("dealGrid").children.length) {
-    $("dealGrid").innerHTML = deals.map(d => `<article class="deal">
-      <div class="deal-3d" data-deal="${d.id}">
-        <div class="deal-imgs">${(d.imgs || [d.img]).map(i => `<img src="${imgSrc(i)}" alt="" loading="lazy" width="320" height="200">`).join("")}</div>
-        <span class="drag-hint">Drag to spin</span>
+    $("dealTabs").innerHTML = DEAL_TABS.map(([k, l]) => `<button type="button" data-dealtab="${k}" aria-pressed="${k === dealTab}">${l}</button>`).join("");
+    $("dealGrid").innerHTML = deals.map(d => `<article class="deal" data-group="${d.group}">
+      <div class="deal-stage">
+        <span class="deal-num">Deal <b>${d.num}</b></span>
+        ${d.badge ? `<span class="deal-tag">${esc(d.badge)}</span>` : ""}
+        <div class="deal-3d" data-deal="${d.id}" data-models="${d.models.join(",")}">
+          <div class="deal-imgs">${d.imgs.map(i => `<img src="${imgSrc(i)}" alt="" loading="lazy" width="320" height="240">`).join("")}</div>
+          <span class="drag-hint">Drag to spin</span>
+        </div>
+        <div class="deal-save"><span>Save</span><b>Rs ${(d.was - d.price).toLocaleString("en-US")}</b></div>
       </div>
-      <div class="deal-save"><span>Save<br><b>${money(d.was - d.price).replace(RESTAURANT.currency + " ", "")}</b></span></div>
       <div class="deal-body">
-        <h3>${esc(d.name)}</h3>
-        <p>${esc(d.desc)}</p>
-        <div class="card-foot"><span class="price">${money(d.price)}<span class="was">${money(d.was)}</span></span>
-        <span data-deal-btn="${d.id}">${dealButton(d)}</span></div>
+        <div class="deal-title">
+          <h3>${esc(d.name)}</h3>
+          <span class="serves">${personIcon}Serves ${d.serves}</span>
+        </div>
+        <ul class="deal-items">${d.includes.map(([id, q]) => `<li><b>${q}×</b> ${esc(findItem(id).name)}</li>`).join("")}</ul>
+        <div class="deal-price">
+          <div><span class="now"><small>Rs</small>${d.price.toLocaleString("en-US")}</span><s>${money(d.was)}</s></div>
+        </div>
+        <div class="deal-btn" data-deal-btn="${d.id}">${dealButton(d)}</div>
       </div>
     </article>`).join("");
     return;
@@ -458,7 +482,7 @@ function route() {
 
 /* ================= events ================= */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-inc],[data-dec],[data-cat],[data-dfilter],[data-advance],[data-cancel],[data-unbook],[data-photo],[data-bday],#newOrderBtn,#goTrack");
+  const t = e.target.closest("[data-inc],[data-dec],[data-cat],[data-dfilter],[data-advance],[data-cancel],[data-unbook],[data-photo],[data-bday],[data-dealtab],#newOrderBtn,#goTrack");
   if (!t) return;
   if (t.dataset.cat) { activeCat = t.dataset.cat; renderFilters(); renderMenu(); }
   else if (t.dataset.inc) {
@@ -468,6 +492,11 @@ document.addEventListener("click", e => {
     $("cartBtn").classList.remove("bump"); void $("cartBtn").offsetWidth; $("cartBtn").classList.add("bump");
   }
   else if (t.dataset.dec) setQty(t.dataset.dec, (cart[t.dataset.dec] || 0) - 1);
+  else if (t.dataset.dealtab) {
+    dealTab = t.dataset.dealtab;
+    document.querySelectorAll("[data-dealtab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dealtab === dealTab)));
+    document.querySelectorAll("#dealGrid .deal").forEach(c => c.hidden = dealTab !== "all" && c.dataset.group !== dealTab);
+  }
   else if (t.dataset.dfilter) { dashFilter = t.dataset.dfilter; renderDashboard(); }
   else if (t.dataset.advance) {
     const o = orders.find(x => x.id === t.dataset.advance);

@@ -8,12 +8,7 @@
   if (!window.THREE) return;
   const T = THREE;
 
-  // Which models appear in which deal (ids match the deals in app.js)
-  const DEAL_MODELS = {
-    goldencombo: ["burger", "fries", "chai"],
-    chaibreak: ["chai", "fries"],
-    coffeedate: ["cappuccino", "wings", "cappuccino"]
-  };
+  // Which models appear on each card comes from data-models="burger,fries,..." (set in app.js)
 
   /* ---------- helpers ---------- */
   const mat = (color, rough = 0.6, metal = 0, extra = {}) =>
@@ -220,7 +215,62 @@
     return g;
   }
 
-  const BUILDERS = { burger, fries, chai, cappuccino, wings };
+  // cold drink in a takeaway cup: black cup, gold band, clear dome lid, straw
+  function coldCup(liquid, topping) {
+    const g = new T.Group();
+    const cupMat = mat("#1a0f0a", 0.45, 0.1);
+    const body = lathe([[0, 0], [0.42, 0], [0.58, 1.45], [0.6, 1.48], [0, 1.48]], cupMat);
+    g.add(body);
+    // gold band with a thin top line
+    g.add(new T.Mesh(new T.CylinderGeometry(0.525, 0.468, 0.5, 48, 1, true), mat("#d4a017", 0.3, 0.8)));
+    g.children[g.children.length - 1].position.y = 0.72;
+    // drink colour showing at the top edge
+    const top = new T.Mesh(new T.CylinderGeometry(0.595, 0.59, 0.1, 48), mat(liquid, 0.3));
+    top.position.y = 1.44;
+    g.add(top);
+    // clear dome lid
+    const domePts = [];
+    for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI / 2; domePts.push([Math.cos(a) * 0.62, Math.sin(a) * 0.34]); }
+    const lid = lathe(domePts, new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.05, metalness: 0, transparent: true, opacity: 0.28, side: T.DoubleSide }));
+    lid.position.y = 1.5;
+    g.add(lid);
+    const rim = new T.Mesh(new T.TorusGeometry(0.61, 0.03, 8, 48), mat("#f3e6d4", 0.3));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 1.5;
+    g.add(rim);
+    // topping inside the lid (mint leaves or cream)
+    if (topping === "mint") {
+      const leaf = new T.SphereGeometry(1, 10, 6);
+      for (let i = 0; i < 5; i++) {
+        const m = new T.Mesh(leaf, mat(i % 2 ? "#4f9a2f" : "#6db53c", 0.5));
+        m.scale.set(0.14, 0.04, 0.08);
+        const a = (i / 5) * Math.PI * 2;
+        m.position.set(Math.cos(a) * 0.22, 1.56, Math.sin(a) * 0.22);
+        m.rotation.y = -a;
+        g.add(m);
+      }
+      const lemon = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.04, 24), mat("#f2d544", 0.4));
+      lemon.position.set(0.05, 1.6, 0.05); lemon.rotation.z = 0.4;
+      g.add(lemon);
+    } else {
+      const cream = lathe([[0, 0], [0.5, 0], [0.42, 0.12], [0.2, 0.22], [0, 0.26]], mat("#fff3e0", 0.6));
+      cream.position.y = 1.5;
+      g.add(cream);
+      const drizzle = new T.Mesh(new T.TorusGeometry(0.3, 0.025, 6, 32), mat("#6b3a1e", 0.4));
+      drizzle.rotation.x = Math.PI / 2; drizzle.position.y = 1.66;
+      g.add(drizzle);
+    }
+    // straw
+    const straw = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 1.1, 12), mat("#d4a017", 0.3, 0.6));
+    straw.position.set(0.12, 2.0, 0.05);
+    straw.rotation.z = -0.22;
+    g.add(straw);
+    g.scale.setScalar(0.92);
+    return g;
+  }
+  const drink = () => coldCup("#7cc46a", "mint");
+  const coldcoffee = () => coldCup("#8a5a36", "cream");
+
+  const BUILDERS = { burger, fries, chai, cappuccino, wings, drink, coldcoffee };
 
   /* ---------- soft round shadow (no expensive shadow maps) ---------- */
   function shadowTexture() {
@@ -241,8 +291,8 @@
   const scenes = [];
 
   function createScene(box) {
-    const names = DEAL_MODELS[box.dataset.deal];
-    if (!names) return;
+    const names = (box.dataset.models || "").split(",").filter(n => BUILDERS[n]);
+    if (!names.length) return;
     let renderer;
     try {
       renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
@@ -279,7 +329,8 @@
       holder.add(m);
       if (n === "wings") holder.scale.setScalar(1.15);
       holder.position.x = (i - (names.length - 1) / 2) * gap;
-      if (names.length === 3 && i === 1) holder.position.z = 0.5; // middle one a little forward
+      if (names.length === 3 && i === 1) holder.position.z = 0.5;          // middle one a little forward
+      if (names.length === 4) holder.position.z = (i === 1 || i === 2) ? 0.6 : -0.2; // gentle arc
       holder.rotation.y = (i - (names.length - 1) / 2) * -0.35;
       const sh = new T.Mesh(new T.PlaneGeometry(2.4, 2.4), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
       sh.rotation.x = -Math.PI / 2;
@@ -289,7 +340,7 @@
       return { holder, model: m, shadow: sh, phase: i * 1.3 };
     });
     // zoom out a little when there are 3 models
-    const zoom = names.length >= 3 ? 1.38 : 1.0;
+    const zoom = [1, 0.8, 1.0, 1.38, 1.72][names.length] || 1.9;
     camera.position.multiplyScalar(zoom);
     camera.lookAt(0, 0.8, 0);
 

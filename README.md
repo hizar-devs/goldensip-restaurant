@@ -10,7 +10,8 @@ A complete restaurant website for **GoldenSip**, built with plain **HTML, CSS an
 
 - **Welcome screen** – animated gold intro with floating sparks when the site opens
 - **Menu with categories** – Deals, Burgers, Fries & Sides, Tea, Coffee and Special Drinks
-- **3D deals** – each combo shows swinging 3D food models (burger, fries, Kashmiri chai, cappuccino, wings) built with three.js; drag to spin
+- **6 combo deals in fast-food promo style** – "Deal 01–06" cards with a sunburst background, "Save Rs" starburst, "Serves 1/2/4" tag, item checklist and tabs (For 1, For 2, Family)
+- **3D deal models** – every deal shows its food as swinging 3D models (burger, fries, Kashmiri chai, cappuccino, wings, cold drinks) built with three.js; drag to spin
 - **Cart & checkout** – delivery or pickup, free delivery over Rs 2,000, orders sent straight to the restaurant on WhatsApp
 - **Birthday deal** – 10% off, or 12% off for 10+ guests or orders of Rs 5,000+
 - **Track Order** – order number with a live status timeline
@@ -19,7 +20,7 @@ A complete restaurant website for **GoldenSip**, built with plain **HTML, CSS an
 - **Inside GoldenSip & gallery** – restaurant photos with a full-screen viewer
 - **Open now / Closed badge**, FAQ, contact form, Google Map, floating WhatsApp button
 
-![3D deals](docs/deals-3d.jpg)
+![Deals with 3D models](docs/deals-3d.jpg)
 
 ## Run it
 
@@ -37,7 +38,7 @@ Everything the owner needs to edit is at the top of [`js/app.js`](js/app.js):
 | `deliveryFee`, `freeDeliveryOver` | Delivery pricing |
 | `birthday` | Birthday discount percentages and limits |
 | `managerPin` | Dashboard PIN |
-| `MENU` | Menu items, prices, photos and deals |
+| `MENU` | Menu items, prices, photos and deals (a deal's normal price is calculated from its `includes`) |
 
 ## Notes
 
