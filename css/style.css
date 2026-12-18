@@ -569,3 +569,7 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
 .cart-spin b { display: block; color: var(--gold); font-size: 15px; }
 .cart-spin span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .cart-spin.won { border-style: solid; display: block; }
+
+/* ---------- spins left ---------- */
+.spin-btn:not(:disabled) small { margin-top: 3px; font-family: var(--sans); font-size: 9.5px; letter-spacing: .04em; color: var(--cream); }
+.spins-left { margin: 4px 0 12px; color: var(--gold); font-weight: 600; font-size: 14px; }

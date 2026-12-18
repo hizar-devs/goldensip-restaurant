@@ -98,6 +98,7 @@ const SPIN_PRIZES = [
   { id: "coffee",   label: "Free Cappuccino",      wheel: ["FREE", "COFFEE"], type: "item",     item: "cappuccino", min: 1000, weight: 8 }
 ];
 const SPIN_VALID_HOURS = 24;
+const SPINS_PER_DAY = 10; // free spins each customer gets per day
 
 // Work out each deal's normal price from its items, so the savings are always correct
 MENU.forEach(m => {
@@ -208,7 +209,10 @@ function activeReward() {
   const prize = SPIN_PRIZES.find(p => p.id === r.prizeId);
   return prize ? { ...r, prize } : null;
 }
-const spunToday = () => { const r = load("gs-spin", null); return !!r && new Date(r.wonAt).toDateString() === new Date().toDateString(); };
+// Spins used today on this device; the newest prize replaces the previous one
+const spinsUsed = () => { const c = load("gs-spin-count", null); return c && c.day === new Date().toDateString() ? c.n : 0; };
+const spinsLeft = () => Math.max(0, SPINS_PER_DAY - spinsUsed());
+const spunToday = () => spinsLeft() === 0;
 
 function setQty(id, qty) {
   if (qty > 0) cart[id] = qty; else delete cart[id];
@@ -314,7 +318,7 @@ function renderCartSpin() {
   $("cartSpin").innerHTML = r
     ? `<div class="cart-spin won"><b>🎁 ${esc(r.prize.label)}</b><span>Spin prize · code ${esc(r.code)}</span></div>`
     : spunToday() ? ""
-    : `<div class="cart-spin"><div><b>🎡 Spin before you pay</b><span>One free spin a day. Win up to 15% off or a free treat.</span></div><button class="btn btn-gold btn-sm" type="button" data-cartspin>Spin now</button></div>`;
+    : `<div class="cart-spin"><div><b>🎡 Spin before you pay</b><span>${spinsLeft()} free spins left today. Win up to 15% off or a free treat.</span></div><button class="btn btn-gold btn-sm" type="button" data-cartspin>Spin now</button></div>`;
 }
 
 function openCart(open) {
@@ -804,7 +808,8 @@ function buildWheel() {
 function renderSpin() {
   const r = activeReward(), spun = spunToday();
   $("spinBtn").disabled = spun || spinning;
-  $("spinBtn").innerHTML = spun ? "<small>Come back</small>tomorrow" : "SPIN";
+  $("spinBtn").innerHTML = spun ? "<small>Come back</small>tomorrow" : `SPIN<small>${spinsLeft()} of ${SPINS_PER_DAY} left</small>`;
+  $("spinsLeft").textContent = spun ? "No spins left today. Come back tomorrow for 10 more." : `${spinsLeft()} of ${SPINS_PER_DAY} spins left today. A new spin replaces your current prize.`;
   $("fabGift").classList.toggle("has-prize", !!r);
   $("fabGift").querySelector("span").textContent = r ? "Your prize" : "Spin & Win";
   if (r) {
@@ -817,7 +822,7 @@ function renderSpin() {
       ${cartLines().length ? `<button class="btn btn-gold btn-sm" type="button" data-opencart>Continue to payment</button>` : `<a class="btn btn-gold btn-sm" href="#menu">Order now</a>`}
     </div>`;
   } else if (spun) {
-    $("spinResult").innerHTML = `<div class="prize-card used"><b class="prize-name">Prize used</b><p>Thanks for ordering! You can spin again tomorrow.</p></div>`;
+    $("spinResult").innerHTML = `<div class="prize-card used"><b class="prize-name">All spins used</b><p>You have used all ${SPINS_PER_DAY} spins for today. Come back tomorrow!</p></div>`;
   } else $("spinResult").innerHTML = "";
 }
 
@@ -845,6 +850,7 @@ function spinWheel() {
     $("wheel").classList.remove("spinning");
     const code = "GS-" + SPIN_PRIZES[i].id.toUpperCase().slice(0, 4) + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
     store("gs-spin", { prizeId: SPIN_PRIZES[i].id, code, wonAt: Date.now(), used: false });
+    store("gs-spin-count", { day: new Date().toDateString(), n: spinsUsed() + 1 });
     renderSpin();
     renderCart();
     confetti();
