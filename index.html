@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoldenSip – Fast Food, Tea &amp; Coffee</title>
+  <meta name="description" content="GoldenSip: smash burgers, loaded fries, Kashmiri chai and fresh coffee. Order online for delivery or pickup and track your order.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Gold cup logo, reused with <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cup" viewBox="0 0 48 48">
+    <path d="M17 6c-2 3 2 5 0 8M24 4c-2 3 2 5 0 8M31 6c-2 3 2 5 0 8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M7 19h30v6c0 9-6.7 16-15 16S7 34 7 25z" fill="currentColor"/>
+    <path d="M37 22h2.5a5 5 0 0 1 0 10H36" stroke="currentColor" stroke-width="3" fill="none"/>
+    <path d="M5 44h34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- ============ WELCOME SCREEN ============ -->
+<div class="welcome" id="welcome" aria-label="Welcome to GoldenSip">
+  <div class="w-sparks" id="wSparks" aria-hidden="true"></div>
+  <div class="welcome-in">
+    <div class="w-cup" aria-hidden="true"><svg><use href="#cup"/></svg></div>
+    <p class="w-hello">Welcome to</p>
+    <div class="w-name">Golden<em>Sip</em></div>
+    <span class="w-line" aria-hidden="true"></span>
+    <p class="w-tag">Fast Food · Tea · Coffee</p>
+    <button class="btn btn-gold w-enter" id="enterBtn" type="button">Enter</button>
+  </div>
+</div>
+<script>
+  // Show the welcome once per visit; skip it on later page loads
+  if (sessionStorage.getItem("gs-welcomed")) document.getElementById("welcome").remove();
+  else document.documentElement.classList.add("welcoming");
+</script>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="GoldenSip home">
+      <svg class="logo-cup" aria-hidden="true"><use href="#cup"/></svg>
+      <span>Golden<em>Sip</em></span>
+    </a>
+    <nav id="navLinks" aria-label="Main">
+      <a href="#top">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#deals">Deals</a>
+      <a href="#drinks">Drinks</a>
+      <a href="#birthday">Birthday</a>
+      <a href="#reserve">Reserve</a>
+      <a href="#contact">Contact</a>
+      <a href="#/track">Track Order</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn" type="button" aria-label="Open cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/></svg>
+      <span class="cart-label">Cart</span>
+      <b id="cartCount">0</b>
+    </button>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<main id="view-home" data-view="home">
+  <section class="hero" id="top">
+    <div class="wrap hero-in">
+      <div class="hero-txt">
+        <p class="eyebrow">Fast Food · Tea · Coffee</p>
+        <p class="open-badge" id="openBadge"></p>
+        <h1>Taste That <i>Stays</i></h1>
+        <p class="lead">Smash burgers, peri peri fries, slow-brewed Kashmiri chai and a perfect cappuccino, made fresh every order and delivered hot to your door.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#menu">Order Now</a>
+          <a class="btn btn-line" href="#/track">Track Order</a>
+        </div>
+        <ul class="hero-points">
+          <li>Fresh every order</li>
+          <li>Delivery &amp; pickup</li>
+          <li>Open daily 11 am – 3 pm</li>
+        </ul>
+      </div>
+      <div class="hero-grid">
+        <figure class="tile t1"><img src="images/burger-classic.jpg" alt="GoldenSip Smash Burger" width="640" height="480"><figcaption>Smash Burger</figcaption></figure>
+        <figure class="tile t2"><img src="images/fries.jpg" alt="Peri Peri Loaded Fries" width="640" height="480"><figcaption>Peri Peri Fries</figcaption></figure>
+        <figure class="tile t3"><img src="images/chai-spiced.jpg" alt="Kashmiri Chai" width="640" height="480"><figcaption>Kashmiri Chai</figcaption></figure>
+        <figure class="tile t4"><img src="images/coffee-latte.jpg" alt="Classic Cappuccino" width="640" height="480"><figcaption>Cappuccino</figcaption></figure>
+        <div class="seal" aria-hidden="true"><svg><use href="#cup"/></svg><span>Since<br>2026</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-hidden="true">
+    <div class="ribbon-track">
+      <span>Smash Burgers</span><span>✦</span><span>Loaded Fries</span><span>✦</span><span>Kashmiri Chai</span><span>✦</span><span>Fresh Coffee</span><span>✦</span>
+      <span>Smash Burgers</span><span>✦</span><span>Loaded Fries</span><span>✦</span><span>Kashmiri Chai</span><span>✦</span><span>Fresh Coffee</span><span>✦</span>
+    </div>
+  </div>
+
+  <section class="section deals" id="deals">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Golden Deals</p>
+        <h2>More taste, <i>less to pay</i></h2>
+        <p class="muted">Combos made for sharing, lunch breaks and chai time.</p>
+      </div>
+      <div class="deal-grid" id="dealGrid"></div>
+    </div>
+  </section>
+
+  <section class="section drinks" id="drinks">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Special Drinks</p>
+        <h2>Sips worth the <i>gold</i></h2>
+        <p class="muted">Iced coffees, thick shakes and fresh coolers, made to order.</p>
+      </div>
+      <div class="menu-grid" id="drinksGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="menu">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Our Menu</p>
+        <h2>Crafted to be <i>remembered</i></h2>
+        <p class="muted">Choose a category, tap Add to Cart, then check out from your cart.</p>
+      </div>
+      <div class="filters" id="filters" role="toolbar" aria-label="Menu categories"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <section class="section birthday" id="birthday">
+    <div class="wrap bday-grid">
+      <div class="bday-pics">
+        <img class="bp1" src="images/bday-cake.jpg" alt="Birthday cake with sprinkles" loading="lazy" width="900" height="900">
+        <img class="bp2" src="images/bday-balloons.jpg" alt="Colourful birthday balloons" loading="lazy" width="900" height="700">
+        <div class="bday-off" aria-hidden="true"><b>10–12%</b><span>OFF</span></div>
+      </div>
+      <div>
+        <p class="eyebrow">Birthday Special</p>
+        <h2>Celebrate your day <i>with us</i></h2>
+        <p class="muted">It's your birthday, so the treat is on us. Order online or book a table and get a birthday discount on your whole bill.</p>
+        <div class="bday-tiers">
+          <div><b>10%</b><span>OFF</span><p>On any birthday order or birthday table booking.</p></div>
+          <div class="big"><b>12%</b><span>OFF</span><p>For big celebrations: 10+ guests, or online orders of Rs 5,000+.</p></div>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-gold" type="button" data-bday="order">Order with Birthday Discount</button>
+          <button class="btn btn-line" type="button" data-bday="book">Book a Birthday Table</button>
+        </div>
+        <p class="note">Valid in your birthday week. Please show an ID card with your date of birth at delivery or at the table. Cannot be combined with other offers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section why" id="about">
+    <div class="wrap why-grid">
+      <div class="why-img"><img src="images/coffee-beans.jpg" alt="Freshly roasted coffee beans" loading="lazy" width="900" height="700"></div>
+      <div>
+        <p class="eyebrow">About GoldenSip</p>
+        <h2>Every sip, every bite, <i>golden</i></h2>
+        <p class="muted about-txt">GoldenSip started with a simple idea: the burger you grab on a busy day and the chai you share with friends deserve the same care. We smash our patties fresh, cut our fries by hand and brew our chai slowly in milk, so every visit tastes the way you remember it.</p>
+        <div class="why-list">
+          <div><b>01</b><h3>Fresh, never frozen</h3><p>Patties smashed on the grill and fries cut fresh for every order.</p></div>
+          <div><b>02</b><h3>Chai the proper way</h3><p>Kashmiri chai simmered slowly with cardamom and topped with pistachio.</p></div>
+          <div><b>03</b><h3>Roasted beans</h3><p>Every cappuccino starts with whole beans, ground cup by cup.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section inside" id="inside">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Inside GoldenSip</p>
+        <h2>Come in, stay <i>a while</i></h2>
+        <p class="muted">Warm lights, comfortable seating and space for everyone, from a quick chai to a family dinner.</p>
+      </div>
+      <div class="inside-grid">
+        <button type="button" class="in-big" data-photo="inside-lounge" data-cap="The Golden Lounge"><img src="images/inside-lounge.jpg" alt="The Golden Lounge with warm lights and booths" loading="lazy" width="1400" height="900"><span><b>The Golden Lounge</b>Warm lights and cosy booths for your chai break.</span></button>
+        <button type="button" data-photo="inside-hall" data-cap="Family Hall"><img src="images/inside-hall.jpg" alt="Spacious family dining hall" loading="lazy" width="900" height="700"><span><b>Family Hall</b>Room for families and big groups.</span></button>
+        <button type="button" data-photo="inside-cafe" data-cap="Café Corner"><img src="images/inside-cafe.jpg" alt="Bright café corner" loading="lazy" width="900" height="700"><span><b>Café Corner</b>Coffee, laptops and long talks.</span></button>
+        <button type="button" data-photo="inside-tables" data-cap="Coffee Bar"><img src="images/inside-tables.jpg" alt="Coffee bar with wooden tables" loading="lazy" width="900" height="700"><span><b>Coffee Bar</b>Watch your coffee being made.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="gallery">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Gallery</p>
+        <h2>A look <i>inside</i></h2>
+      </div>
+      <div class="gallery" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <section class="section reserve" id="reserve">
+    <div class="wrap reserve-grid">
+      <div>
+        <p class="eyebrow">Reserve a Table</p>
+        <h2>Save your <i>seat</i></h2>
+        <p class="muted">Coming with family or friends? Book a table and we will have it ready. We confirm every booking on WhatsApp.</p>
+        <ul class="hero-points reserve-points"><li>Family seating</li><li>Groups up to 20</li><li>Birthday setups on request</li></ul>
+      </div>
+      <form class="form-card" id="reserveForm" novalidate>
+        <div class="row2">
+          <label>Full name<input id="rName" autocomplete="name"></label>
+          <label>Phone number<input id="rPhone" type="tel" inputmode="tel" autocomplete="tel"></label>
+        </div>
+        <div class="row3">
+          <label>Date<input id="rDate" type="date"></label>
+          <label>Time<input id="rTime" type="time" value="13:00" step="900"></label>
+          <label>Guests<select id="rGuests"></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="rBday"> <span>🎂 Birthday celebration <small id="rBdayHint"></small></span></label>
+        <label>Special request<textarea id="rNote" rows="2" placeholder="Birthday, high chair, window seat..."></textarea></label>
+        <p class="err" id="reserveErr" role="alert"></p>
+        <button class="btn btn-gold btn-block" type="submit">Book Table</button>
+        <div id="reserveDone"></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap narrow">
+      <div class="sec-head center">
+        <p class="eyebrow">FAQ</p>
+        <h2>Good to <i>know</i></h2>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <p class="eyebrow">Contact Us</p>
+        <h2>Say <i>hello</i></h2>
+        <div class="contact-cards">
+          <div><span>Address</span><b id="cAddress"></b></div>
+          <div><span>Phone &amp; WhatsApp</span><b><a id="cPhoneLink" href="#"></a></b></div>
+          <div><span>Today</span><b id="cToday"></b></div>
+        </div>
+        <form class="form-card" id="contactForm" novalidate>
+          <div class="row2">
+            <label>Your name<input id="mName" autocomplete="name"></label>
+            <label>Phone<input id="mPhone" type="tel" inputmode="tel" autocomplete="tel"></label>
+          </div>
+          <label>Message<textarea id="mText" rows="3" placeholder="Catering, feedback, questions..."></textarea></label>
+          <p class="err" id="contactErr" role="alert"></p>
+          <button class="btn btn-gold btn-block" type="submit">Send on WhatsApp</button>
+        </form>
+      </div>
+      <div class="map"><iframe id="mapFrame" title="GoldenSip location on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ TRACK ORDER ============ -->
+<main id="view-track" data-view="track" hidden>
+  <section class="section page">
+    <div class="wrap narrow">
+      <div class="sec-head">
+        <p class="eyebrow">Track Order</p>
+        <h2>Where is my <i>order?</i></h2>
+        <p class="muted">Enter the order number you got after checkout, for example GS-4821.</p>
+      </div>
+      <form class="track-form" id="trackForm">
+        <label class="sr-only" for="trackId">Order number</label>
+        <input id="trackId" placeholder="Order number, e.g. GS-4821" autocomplete="off" required>
+        <button class="btn btn-gold" type="submit">Track</button>
+      </form>
+      <div id="trackResult"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ MANAGER DASHBOARD ============ -->
+<main id="view-dashboard" data-view="dashboard" hidden>
+  <section class="section page">
+    <div class="wrap">
+      <div id="dashLock" class="lock">
+        <svg class="lock-cup" aria-hidden="true"><use href="#cup"/></svg>
+        <h2>Manager <i>Dashboard</i></h2>
+        <p class="muted">Enter the manager PIN to see and update orders.</p>
+        <form id="pinForm" class="track-form">
+          <label class="sr-only" for="pin">Manager PIN</label>
+          <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off" required>
+          <button class="btn btn-gold" type="submit">Unlock</button>
+        </form>
+        <p class="err" id="pinErr" role="alert"></p>
+        <p class="note">Sample PIN is 1234. Change it in js/app.js.</p>
+      </div>
+
+      <div id="dash" hidden>
+        <div class="dash-head">
+          <div>
+            <p class="eyebrow">Manager Dashboard</p>
+            <h2>Today at <i>GoldenSip</i></h2>
+          </div>
+          <button class="btn btn-line btn-sm" id="lockBtn" type="button">Lock</button>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="dash-cols">
+          <div>
+            <div class="filters small" id="statusFilters" role="toolbar" aria-label="Filter orders"></div>
+            <div id="orderList" class="order-list"></div>
+          </div>
+          <aside class="panel">
+            <h3>Reservations</h3>
+            <div id="bookingList" class="bookings"></div>
+            <h3 style="margin-top:22px">Best sellers</h3>
+            <ol id="bestSellers" class="best"></ol>
+            <p class="note">Orders are saved in this browser. To see orders from customers' phones, the site needs an online database (backend).</p>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div>
+      <a class="logo" href="#top"><svg class="logo-cup" aria-hidden="true"><use href="#cup"/></svg><span>Golden<em>Sip</em></span></a>
+      <p class="muted">Fast food, tea and coffee, made fresh and served with a golden touch.</p>
+    </div>
+    <div>
+      <h4>Opening Hours</h4>
+      <ul class="hours" id="hours"></ul>
+    </div>
+    <div>
+      <h4>Visit &amp; Contact</h4>
+      <p id="address"></p>
+      <p>Phone / WhatsApp: <a id="phone" href="#"></a></p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <p><a href="#menu">Menu</a><br><a href="#deals">Deals</a><br><a href="#drinks">Special Drinks</a><br><a href="#birthday">Birthday Deal</a><br><a href="#reserve">Reserve a Table</a><br><a href="#/track">Track Order</a><br><a href="#/dashboard">Manager Dashboard</a></p>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span id="year"></span> GoldenSip. All rights reserved.</span>
+    <span>Photos: Unsplash</span>
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your cart" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Your <i>Cart</i></h2>
+    <button class="icon-btn" id="closeCart" type="button" aria-label="Close cart">×</button>
+  </div>
+  <div class="drawer-body">
+    <div id="cartItems"></div>
+    <div id="cartTotals"></div>
+    <form id="checkout" class="checkout" novalidate>
+      <div class="seg" role="radiogroup" aria-label="Order type">
+        <label><input type="radio" name="type" value="Delivery" checked> Delivery</label>
+        <label><input type="radio" name="type" value="Pickup"> Pickup</label>
+      </div>
+      <label>Full name<input id="cName" autocomplete="name"></label>
+      <label>Phone number<input id="cPhone" type="tel" inputmode="tel" autocomplete="tel"></label>
+      <label id="addrRow">Delivery address<textarea id="cAddr" autocomplete="street-address" rows="2"></textarea></label>
+      <label>Payment<select id="cPay"><option>Cash on delivery</option><option>Card on delivery</option><option>Bank transfer</option></select></label>
+      <label class="check"><input type="checkbox" id="cBday"> <span>🎂 It's a birthday order <small>10% off, 12% off on Rs 5,000+</small></span></label>
+      <label>Note for the kitchen<textarea id="cNote" rows="2" placeholder="Less spicy, extra sauce..."></textarea></label>
+      <p class="err" id="checkoutErr" role="alert"></p>
+      <button class="btn btn-gold btn-block" type="submit">Place Order</button>
+    </form>
+    <div id="orderDone"></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<a class="fab-wa" id="fabWa" href="#" target="_blank" rel="noopener" aria-label="Chat with GoldenSip on WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
+</a>
+<button class="fab-top" id="toTop" type="button" aria-label="Back to top">↑</button>
+
+<dialog class="lightbox" id="lightbox" aria-label="Photo">
+  <button class="icon-btn lb-close" type="button" id="lbClose" aria-label="Close">×</button>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script src="js/app.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/deals3d.js"></script>
+</body>
+</html>
