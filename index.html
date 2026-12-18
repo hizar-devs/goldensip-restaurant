@@ -7,7 +7,7 @@
   <meta name="description" content="GoldenSip: smash burgers, loaded fries, Kashmiri chai and fresh coffee. Order online for delivery or pickup and track your order.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -23,15 +23,13 @@
 </svg>
 
 <!-- ============ WELCOME SCREEN ============ -->
-<div class="welcome" id="welcome" aria-label="Welcome to GoldenSip">
-  <div class="w-sparks" id="wSparks" aria-hidden="true"></div>
+<div class="welcome" id="welcome" aria-hidden="true">
   <div class="welcome-in">
-    <div class="w-cup" aria-hidden="true"><svg><use href="#cup"/></svg></div>
+    <svg class="w-mark"><use href="#cup"/></svg>
     <p class="w-hello">Welcome to</p>
     <div class="w-name">Golden<em>Sip</em></div>
-    <span class="w-line" aria-hidden="true"></span>
-    <p class="w-tag">Fast Food · Tea · Coffee</p>
-    <button class="btn btn-gold w-enter" id="enterBtn" type="button">Enter</button>
+    <p class="w-tag">Fast Food &nbsp;·&nbsp; Tea &nbsp;·&nbsp; Coffee</p>
+    <span class="w-bar"><i></i></span>
   </div>
 </div>
 <script>
@@ -51,6 +49,7 @@
       <a href="#menu">Menu</a>
       <a href="#deals">Deals</a>
       <a href="#drinks">Drinks</a>
+      <a href="#cakes">Cakes</a>
       <a href="#birthday">Birthday</a>
       <a href="#reserve">Reserve</a>
       <a href="#contact">Contact</a>
@@ -123,6 +122,17 @@
         <p class="muted">Iced coffees, thick shakes and fresh coolers, made to order.</p>
       </div>
       <div class="menu-grid" id="drinksGrid"></div>
+    </div>
+  </section>
+
+  <section class="section cakes" id="cakes">
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">Tea-time Cakes</p>
+        <h2>A slice for your <i>cup</i></h2>
+        <p class="muted">Fresh cakes to enjoy with your chai or coffee. Each one comes with our pairing suggestion.</p>
+      </div>
+      <div class="menu-grid" id="cakesGrid"></div>
     </div>
   </section>
 
@@ -347,7 +357,7 @@
     </div>
     <div>
       <h4>Quick Links</h4>
-      <p><a href="#menu">Menu</a><br><a href="#deals">Deals</a><br><a href="#drinks">Special Drinks</a><br><a href="#birthday">Birthday Deal</a><br><a href="#reserve">Reserve a Table</a><br><a href="#/track">Track Order</a><br><a href="#/dashboard">Manager Dashboard</a></p>
+      <p><a href="#menu">Menu</a><br><a href="#deals">Deals</a><br><a href="#drinks">Special Drinks</a><br><a href="#cakes">Tea-time Cakes</a><br><a href="#birthday">Birthday Deal</a><br><a href="#reserve">Reserve a Table</a><br><a href="#/track">Track Order</a><br><a href="#/dashboard">Manager Dashboard</a></p>
     </div>
   </div>
   <div class="wrap foot-bottom">

@@ -270,7 +270,60 @@
   const drink = () => coldCup("#7cc46a", "mint");
   const coldcoffee = () => coldCup("#8a5a36", "cream");
 
-  const BUILDERS = { burger, fries, chai, cappuccino, wings, drink, coldcoffee };
+  // a slice of layered cake on a small plate
+  function cakeSlice({ sponge, cream, top, topper }) {
+    const g = new T.Group();
+    const plate = lathe([[0, 0], [0.9, 0.02], [1.05, 0.1], [1.0, 0.12], [0.85, 0.06], [0, 0.05]], mat("#fff7ed", 0.3));
+    g.add(plate);
+    const R = 1.05, ANG = Math.PI / 3.2;
+    const wedge = (h, color, rough = 0.8) => {
+      const sh = new T.Shape();
+      sh.moveTo(0, 0); sh.lineTo(R, 0); sh.absarc(0, 0, R, 0, ANG, false); sh.lineTo(0, 0);
+      const geo = new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 24 });
+      geo.rotateX(-Math.PI / 2);   // lie flat, extrude upwards
+      return new T.Mesh(geo, mat(color, rough));
+    };
+    const layers = [[0.22, sponge], [0.06, cream], [0.22, sponge], [0.06, cream], [0.2, sponge], [0.07, top]];
+    const slice = new T.Group();
+    let y = 0.06;
+    layers.forEach(([h, c], i) => { const m = wedge(h, c, i === layers.length - 1 ? 0.6 : 0.85); m.position.y = y; slice.add(m); y += h; });
+    // swirl of cream on top
+    const swirl = lathe([[0, 0], [0.13, 0], [0.11, 0.07], [0.06, 0.14], [0, 0.2]], mat(cream, 0.6));
+    const tipX = Math.cos(ANG / 2) * R * 0.72, tipZ = -Math.sin(ANG / 2) * R * 0.72;
+    swirl.position.set(tipX, y, tipZ);
+    slice.add(swirl);
+    if (topper === "strawberry") {
+      const berry = new T.Mesh(new T.SphereGeometry(0.11, 16, 12), mat("#d62b3a", 0.35));
+      berry.scale.set(1, 1.25, 1);
+      berry.position.set(tipX, y + 0.28, tipZ);
+      slice.add(berry);
+      const leaf = new T.Mesh(new T.ConeGeometry(0.06, 0.07, 6), mat("#4f9a2f", 0.6));
+      leaf.position.set(tipX, y + 0.42, tipZ);
+      slice.add(leaf);
+    } else {
+      // cocoa dust + coffee beans
+      for (let i = 0; i < 3; i++) {
+        const bean = new T.Mesh(new T.SphereGeometry(0.05, 10, 8), mat("#3a2013", 0.4));
+        bean.scale.set(1, 0.6, 1.4);
+        const a = ANG * (0.25 + i * 0.25), r = R * (0.4 + (i % 2) * 0.25);
+        bean.position.set(Math.cos(a) * r, y + 0.03, -Math.sin(a) * r);
+        bean.rotation.y = a;
+        slice.add(bean);
+      }
+    }
+    // centre the slice on the plate (move its middle to the plate centre), then turn it to show the layers
+    const cx = Math.cos(ANG / 2) * R * 0.55, cz = -Math.sin(ANG / 2) * R * 0.55;
+    slice.position.set(-cx, 0, -cz);
+    const pivot = new T.Group();
+    pivot.add(slice);
+    pivot.rotation.y = -Math.PI * 0.35;
+    g.add(pivot);
+    return g;
+  }
+  const redvelvet = () => cakeSlice({ sponge: "#9b1c2c", cream: "#fff4e6", top: "#fff4e6", topper: "strawberry" });
+  const tiramisu = () => cakeSlice({ sponge: "#d9b27c", cream: "#f6ead6", top: "#5a3520", topper: "beans" });
+
+  const BUILDERS = { burger, fries, chai, cappuccino, wings, drink, coldcoffee, redvelvet, tiramisu };
 
   /* ---------- soft round shadow (no expensive shadow maps) ---------- */
   function shadowTexture() {

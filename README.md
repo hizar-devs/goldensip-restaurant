@@ -8,10 +8,11 @@ A complete restaurant website for **GoldenSip**, built with plain **HTML, CSS an
 
 ## Features
 
-- **Welcome screen** – animated gold intro with floating sparks when the site opens
-- **Menu with categories** – Deals, Burgers, Fries & Sides, Tea, Coffee and Special Drinks
-- **6 combo deals in fast-food promo style** – "Deal 01–06" cards with a sunburst background, "Save Rs" starburst, "Serves 1/2/4" tag, item checklist and tabs (For 1, For 2, Family)
-- **3D deal models** – every deal shows its food as swinging 3D models (burger, fries, Kashmiri chai, cappuccino, wings, cold drinks) built with three.js; drag to spin
+- **Welcome screen** – a short, elegant intro (logo, name and a gold loading line) that slides away on its own
+- **Menu with categories** – Deals, Burgers, Fries & Sides, Tea, Coffee, Cakes and Special Drinks
+- **Tea-time cakes** – six cake slices, each with a suggested chai or coffee pairing
+- **8 combo deals** – clean numbered deal cards with savings, "Serves 1/2/4", the items included and tabs (For 1, For 2, Family), including Chai & Cake and Coffee & Cake
+- **3D deal models** – every deal shows its food as swinging 3D models (burger, fries, Kashmiri chai, cappuccino, wings, cold drinks, cake slices) built with three.js; drag to spin
 - **Cart & checkout** – delivery or pickup, free delivery over Rs 2,000, orders sent straight to the restaurant on WhatsApp
 - **Birthday deal** – 10% off, or 12% off for 10+ guests or orders of Rs 5,000+
 - **Track Order** – order number with a live status timeline

@@ -25,7 +25,7 @@ const RESTAURANT = {
 };
 
 // ===== MENU =====
-const CATEGORIES = ["All", "Deals", "Burgers", "Fries & Sides", "Tea", "Coffee", "Drinks"];
+const CATEGORIES = ["All", "Deals", "Burgers", "Fries & Sides", "Tea", "Coffee", "Cakes", "Drinks"];
 
 const MENU = [
   { id: "smash",      cat: "Burgers",       name: "GoldenSip Smash Burger",   price: 749, img: "burger-classic",  badge: "Signature", desc: "Two smashed beef patties, melted cheddar, caramelised onions and our golden sauce." },
@@ -38,6 +38,13 @@ const MENU = [
   { id: "cappuccino", cat: "Coffee",        name: "Classic Cappuccino",       price: 299, img: "coffee-latte",    badge: "Signature", desc: "Double espresso with steamed milk and velvety foam." },
   { id: "latte",      cat: "Coffee",        name: "Café Latte",               price: 329, img: "coffee-cheers",   desc: "Smooth espresso with lots of silky steamed milk." },
   { id: "espresso",   cat: "Coffee",        name: "Double Espresso",          price: 249, img: "coffee-cup",      desc: "A short, rich double shot from freshly ground beans." },
+  // Cakes to enjoy with tea or coffee ("pair" shows what goes best with it)
+  { id: "redvelvet",   cat: "Cakes", name: "Red Velvet Slice",       price: 449, img: "cake-redvelvet",  badge: "Tea-time Favourite", pair: "Kashmiri Chai", desc: "Soft red velvet layers with whipped cream cheese frosting." },
+  { id: "tiramisu",    cat: "Cakes", name: "Tiramisu",               price: 499, img: "cake-tiramisu",   pair: "Classic Cappuccino", desc: "Coffee-soaked sponge, mascarpone cream and cocoa." },
+  { id: "chocofudge",  cat: "Cakes", name: "Chocolate Fudge Cake",   price: 449, img: "cake-chocolate",  pair: "Café Latte", desc: "Rich chocolate sponge with a thick fudge glaze." },
+  { id: "cheesecake",  cat: "Cakes", name: "Blueberry Cheesecake",   price: 549, img: "cake-cheesecake", pair: "Double Espresso", desc: "Baked New York cheesecake topped with blueberry compote." },
+  { id: "strawcake",   cat: "Cakes", name: "Strawberry Cream Cake",  price: 399, img: "cake-strawberry", pair: "Karak Chai", desc: "Light vanilla sponge with fresh cream and strawberries." },
+  { id: "brownie",     cat: "Cakes", name: "Fudge Brownie",          price: 299, img: "cake-brownie",    pair: "Doodh Patti", desc: "Dense, gooey chocolate brownie, served warm." },
   // Special drinks
   { id: "icedcaramel", cat: "Drinks", name: "Iced Caramel Latte",    price: 449, img: "drink-icedlatte",  badge: "Special", desc: "Espresso, cold milk and golden caramel over ice." },
   { id: "coldcoffee",  cat: "Drinks", name: "Golden Cold Coffee",    price: 399, img: "drink-icedcoffee", desc: "Thick, creamy blended cold coffee with a vanilla scoop." },
@@ -53,6 +60,8 @@ const MENU = [
   { id: "goldencombo", cat: "Deals", num: "01", group: "solo",   serves: 1, name: "Golden Combo",        price: 1299, img: "hero-burger",   imgs: ["burger-classic", "fries", "chai-spiced"],           badge: "Best Value", models: ["burger", "fries", "chai"],                  includes: [["smash", 1], ["perifries", 1], ["kashmiri", 1]], desc: "Our signature burger meal with Kashmiri chai." },
   { id: "lunchbox",    cat: "Deals", num: "02", group: "solo",   serves: 1, name: "Lunch Box Deal",      price: 1149, img: "burger-zinger", imgs: ["burger-zinger", "fries", "drink-mojito"],           badge: "Lunch Special", models: ["burger", "fries", "drink"],          includes: [["crispy", 1], ["perifries", 1], ["mojito", 1]], desc: "A crispy chicken lunch with a cold mint mojito." },
   { id: "chaibreak",   cat: "Deals", num: "03", group: "solo",   serves: 1, name: "Chai & Fries Break",  price: 649,  img: "fries",         imgs: ["chai-spiced", "fries"],                             models: ["chai", "fries"],                                             includes: [["kashmiri", 1], ["perifries", 1]], desc: "The perfect afternoon break." },
+  { id: "chaicake",    cat: "Deals", num: "07", group: "solo",   serves: 1, name: "Chai & Cake",         price: 699,  img: "cake-redvelvet", imgs: ["chai-spiced", "cake-redvelvet"],                 badge: "Tea Time", models: ["chai", "redvelvet"],                       includes: [["kashmiri", 1], ["redvelvet", 1]], desc: "Kashmiri chai with a slice of red velvet." },
+  { id: "coffeecake",  cat: "Deals", num: "08", group: "solo",   serves: 1, name: "Coffee & Cake",       price: 699,  img: "cake-tiramisu",  imgs: ["coffee-latte", "cake-tiramisu"],                 badge: "Coffee Break", models: ["cappuccino", "tiramisu"],               includes: [["cappuccino", 1], ["tiramisu", 1]], desc: "A classic cappuccino with tiramisu." },
   { id: "coffeedate",  cat: "Deals", num: "04", group: "duo",    serves: 2, name: "Coffee Date for Two", price: 999,  img: "coffee-cheers", imgs: ["coffee-cheers", "wings"],                           models: ["cappuccino", "wings", "cappuccino"],                         includes: [["cappuccino", 2], ["wings", 1]], desc: "Two cappuccinos and wings to share." },
   { id: "duodeal",     cat: "Deals", num: "05", group: "duo",    serves: 2, name: "Duo Deal",            price: 2599, img: "hero-burger",   imgs: ["burger-classic", "fries", "drink-icedcoffee"],      badge: "Popular", models: ["burger", "fries", "coldcoffee", "burger"],  includes: [["smash", 2], ["perifries", 2], ["coldcoffee", 2]], desc: "Two full smash burger meals with cold coffee." },
   { id: "familyfeast", cat: "Deals", num: "06", group: "family", serves: 4, name: "Family Feast",        price: 5999, img: "burger-classic", imgs: ["burger-classic", "wings", "fries", "drink-mojito"], badge: "Family Size", models: ["burger", "wings", "fries", "drink"],    includes: [["smash", 4], ["wings", 2], ["perifries", 4], ["mojito", 4]], desc: "Feeds the whole family: burgers, wings, fries and drinks." }
@@ -170,6 +179,7 @@ function cardHTML(m, i = 0) {
         <span class="card-cat">${esc(m.cat)}</span>
         <h3>${esc(m.name)}</h3>
         <p>${m.includes ? esc(m.includes.map(([id, q]) => `${q} × ${findItem(id).name}`).join(", ")) : esc(m.desc)}</p>
+        ${m.pair ? `<span class="pair">☕ Best with ${esc(m.pair)}</span>` : ""}
         <div class="card-foot">
           <span class="price">${money(m.price)}${m.was ? ` <s style="display:block;font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400">${money(m.was)}</s>` : ""}</span>
           ${qty ? qtyControl(m.id, qty) : `<button class="add-btn" type="button" data-inc="${m.id}">Add to Cart</button>`}
@@ -183,6 +193,8 @@ function renderMenu() {
   $("menuGrid").innerHTML = items.map(cardHTML).join("");
   // Special drinks section
   $("drinksGrid").innerHTML = MENU.filter(m => m.cat === "Drinks").map(cardHTML).join("");
+  // Tea-time cakes section
+  $("cakesGrid").innerHTML = MENU.filter(m => m.cat === "Cakes").map(cardHTML).join("");
 }
 
 /* ================= cart ================= */
@@ -348,31 +360,37 @@ let dealTab = "all";
 const personIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>`;
 
 function renderDeals() {
-  const deals = MENU.filter(m => m.cat === "Deals");
+  const deals = MENU.filter(m => m.cat === "Deals").sort((a, b) => a.num.localeCompare(b.num));
   if (!$("dealGrid").children.length) {
     $("dealTabs").innerHTML = DEAL_TABS.map(([k, l]) => `<button type="button" data-dealtab="${k}" aria-pressed="${k === dealTab}">${l}</button>`).join("");
-    $("dealGrid").innerHTML = deals.map(d => `<article class="deal" data-group="${d.group}">
+    $("dealGrid").innerHTML = deals.map(d => {
+      const pct = Math.round((d.was - d.price) / d.was * 100);
+      return `<article class="deal" data-group="${d.group}">
       <div class="deal-stage">
-        <span class="deal-num">Deal <b>${d.num}</b></span>
-        ${d.badge ? `<span class="deal-tag">${esc(d.badge)}</span>` : ""}
         <div class="deal-3d" data-deal="${d.id}" data-models="${d.models.join(",")}">
           <div class="deal-imgs">${d.imgs.map(i => `<img src="${imgSrc(i)}" alt="" loading="lazy" width="320" height="240">`).join("")}</div>
-          <span class="drag-hint">Drag to spin</span>
+          <span class="drag-hint">Drag to rotate</span>
         </div>
-        <div class="deal-save"><span>Save</span><b>Rs ${(d.was - d.price).toLocaleString("en-US")}</b></div>
+        <div class="deal-top">
+          <span class="deal-num">Deal ${d.num}</span>
+          <span class="deal-save">Save ${money(d.was - d.price)}</span>
+        </div>
       </div>
       <div class="deal-body">
-        <div class="deal-title">
-          <h3>${esc(d.name)}</h3>
+        <div class="deal-meta">
+          ${d.badge ? `<span class="deal-tag">${esc(d.badge)}</span>` : ""}
           <span class="serves">${personIcon}Serves ${d.serves}</span>
         </div>
-        <ul class="deal-items">${d.includes.map(([id, q]) => `<li><b>${q}×</b> ${esc(findItem(id).name)}</li>`).join("")}</ul>
-        <div class="deal-price">
-          <div><span class="now"><small>Rs</small>${d.price.toLocaleString("en-US")}</span><s>${money(d.was)}</s></div>
+        <h3>${esc(d.name)}</h3>
+        <p class="deal-desc">${esc(d.desc)}</p>
+        <ul class="deal-items">${d.includes.map(([id, q]) => `<li><span class="q">${q}×</span>${esc(findItem(id).name)}</li>`).join("")}</ul>
+        <div class="deal-foot">
+          <div class="deal-price"><span class="now">${money(d.price)}</span><span class="was-row"><s>${money(d.was)}</s><em>${pct}% off</em></span></div>
+          <div class="deal-btn" data-deal-btn="${d.id}">${dealButton(d)}</div>
         </div>
-        <div class="deal-btn" data-deal-btn="${d.id}">${dealButton(d)}</div>
       </div>
-    </article>`).join("");
+    </article>`;
+    }).join("");
     return;
   }
   deals.forEach(d => { const el = document.querySelector(`[data-deal-btn="${d.id}"]`); if (el) el.innerHTML = dealButton(d); });
@@ -676,9 +694,6 @@ route();
 (function welcome() {
   const w = $("welcome");
   if (!w) return;
-  // golden sparks floating up
-  $("wSparks").innerHTML = Array.from({ length: 28 }, () =>
-    `<i style="left:${Math.random() * 100}%;--dx:${(Math.random() - .5) * 120}px;animation-duration:${4 + Math.random() * 5}s;animation-delay:${Math.random() * 4}s;transform:scale(${.5 + Math.random()})"></i>`).join("");
   let closed = false;
   const close = () => {
     if (closed) return;
@@ -686,9 +701,10 @@ route();
     sessionStorage.setItem("gs-welcomed", "1");
     w.classList.add("bye");
     document.documentElement.classList.remove("welcoming");
-    setTimeout(() => w.remove(), 1000);
+    setTimeout(() => w.remove(), 900);
   };
-  $("enterBtn").addEventListener("click", close);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Enter") close(); });
-  setTimeout(close, 4200); // opens the site by itself after a few seconds
+  w.addEventListener("click", close);                 // click anywhere to skip
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(close, reduce ? 600 : 2400);
 })();
