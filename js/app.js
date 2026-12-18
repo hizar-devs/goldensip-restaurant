@@ -25,19 +25,32 @@ const RESTAURANT = {
 };
 
 // ===== MENU =====
-const CATEGORIES = ["All", "Deals", "Burgers", "Fries & Sides", "Tea", "Coffee", "Cakes", "Drinks"];
+const CATEGORIES = ["All", "Deals", "Burgers", "Pizza", "Fries & Sides", "Tea", "Coffee", "Cakes", "Ice Cream", "Drinks"];
 
 const MENU = [
   { id: "smash",      cat: "Burgers",       name: "GoldenSip Smash Burger",   price: 749, img: "burger-classic",  badge: "Signature", desc: "Two smashed beef patties, melted cheddar, caramelised onions and our golden sauce." },
-  { id: "crispy",     cat: "Burgers",       name: "Crispy Chicken Burger",    price: 599, img: "burger-zinger",   desc: "Crunchy spiced chicken fillet, fresh lettuce, tomato and garlic mayo." },
+  { id: "crispy",     cat: "Burgers",       name: "Zinger Burger",            price: 599, img: "burger-zinger",   badge: "Hot & Crispy", desc: "Spicy, crispy fried chicken fillet with lettuce and creamy mayo." },
+  { id: "crunch",     cat: "Burgers",       name: "Crunch Burger",            price: 649, img: "burger-crunch",   desc: "Extra-crunchy chicken fillet, melted cheese and fresh coleslaw." },
+  { id: "tikkapizza", cat: "Pizza",         name: "Chicken Tikka Pizza (Medium)", price: 1150, img: "pizza-tikka", badge: "Signature", desc: "Spicy tikka chicken, onions, green chillies and stretchy mozzarella. 10 inch." },
+  { id: "pepperoni",  cat: "Pizza",         name: "Pepperoni Pizza (Medium)", price: 1250, img: "pizza-pepperoni", desc: "Beef pepperoni and mozzarella on our rich tomato sauce. 10 inch." },
   { id: "perifries",  cat: "Fries & Sides", name: "Peri Peri Loaded Fries",   price: 399, img: "fries",           badge: "Signature", desc: "Crispy fries with peri peri seasoning, cheese sauce and herbs." },
   { id: "wings",      cat: "Fries & Sides", name: "Hot Wings (6 pcs)",        price: 549, img: "wings",           desc: "Glazed spicy chicken wings with a cooling dip." },
+  { id: "chips",      cat: "Fries & Sides", name: "Potato Chips",             price: 249, img: "chips",           desc: "Classic golden potato chips (fries), lightly salted." },
   { id: "kashmiri",   cat: "Tea",           name: "Kashmiri Chai",            price: 349, img: "chai-spiced",     badge: "Signature", desc: "Creamy pink tea with cardamom, topped with crushed pistachio." },
   { id: "karak",      cat: "Tea",           name: "Karak Chai",               price: 199, img: "chai-glass",      desc: "Strong, sweet milk tea brewed slowly with spices." },
   { id: "doodhpatti", cat: "Tea",           name: "Doodh Patti",              price: 149, img: "chai-teapot",     desc: "Classic tea brewed in pure milk, the proper way." },
   { id: "cappuccino", cat: "Coffee",        name: "Classic Cappuccino",       price: 299, img: "coffee-latte",    badge: "Signature", desc: "Double espresso with steamed milk and velvety foam." },
   { id: "latte",      cat: "Coffee",        name: "Café Latte",               price: 329, img: "coffee-cheers",   desc: "Smooth espresso with lots of silky steamed milk." },
   { id: "espresso",   cat: "Coffee",        name: "Double Espresso",          price: 249, img: "coffee-cup",      desc: "A short, rich double shot from freshly ground beans." },
+  // Ice creams
+  { id: "icevanilla",    cat: "Ice Cream", name: "Vanilla Sprinkle Scoops", price: 249, img: "ice-vanilla",    desc: "Two scoops of creamy vanilla with rainbow sprinkles." },
+  { id: "icechocolate",  cat: "Ice Cream", name: "Chocolate Cone",          price: 249, img: "ice-chocolate",  desc: "Rich chocolate ice cream in a crunchy waffle cone." },
+  { id: "icestrawberry", cat: "Ice Cream", name: "Strawberry Swirl Cone",   price: 249, img: "ice-strawberry", desc: "Strawberry and cream swirl in a waffle cone." },
+  { id: "icemango",      cat: "Ice Cream", name: "Mango Delight",           price: 299, img: "ice-mango",      badge: "Seasonal", desc: "Real mango ice cream, two scoops." },
+  { id: "icekulfi",      cat: "Ice Cream", name: "Berry Kulfi Stick",       price: 199, img: "ice-kulfi",      desc: "Creamy kulfi-style ice cream stick with mixed berries." },
+  { id: "icetrio",       cat: "Ice Cream", name: "Ice Cream Trio",          price: 549, img: "ice-trio",       badge: "Try All", desc: "Choose any three flavours: vanilla, chocolate, strawberry, mango or pistachio." },
+  { id: "icesundae",     cat: "Ice Cream", name: "Brownie Sundae",          price: 499, img: "ice-sundae",     desc: "Warm brownie, chocolate and vanilla ice cream, fudge and nuts." },
+  { id: "icefudge",      cat: "Ice Cream", name: "Hot Fudge Sundae",        price: 449, img: "ice-fudge",      desc: "Vanilla ice cream, whipped cream and hot chocolate fudge." },
   // Cakes to enjoy with tea or coffee ("pair" shows what goes best with it)
   { id: "redvelvet",   cat: "Cakes", name: "Red Velvet Slice",       price: 449, img: "cake-redvelvet",  badge: "Tea-time Favourite", pair: "Kashmiri Chai", desc: "Soft red velvet layers with whipped cream cheese frosting." },
   { id: "tiramisu",    cat: "Cakes", name: "Tiramisu",               price: 499, img: "cake-tiramisu",   pair: "Classic Cappuccino", desc: "Coffee-soaked sponge, mascarpone cream and cocoa." },
@@ -58,10 +71,15 @@ const MENU = [
   // includes: [menu item id, quantity]. The "was" price is worked out from these.
   // models: which 3D models show on the deal card (burger, fries, chai, cappuccino, wings, drink, coldcoffee)
   { id: "goldencombo", cat: "Deals", num: "01", group: "solo",   serves: 1, name: "Golden Combo",        price: 1299, img: "hero-burger",   imgs: ["burger-classic", "fries", "chai-spiced"],           badge: "Best Value", models: ["burger", "fries", "chai"],                  includes: [["smash", 1], ["perifries", 1], ["kashmiri", 1]], desc: "Our signature burger meal with Kashmiri chai." },
-  { id: "lunchbox",    cat: "Deals", num: "02", group: "solo",   serves: 1, name: "Lunch Box Deal",      price: 1149, img: "burger-zinger", imgs: ["burger-zinger", "fries", "drink-mojito"],           badge: "Lunch Special", models: ["burger", "fries", "drink"],          includes: [["crispy", 1], ["perifries", 1], ["mojito", 1]], desc: "A crispy chicken lunch with a cold mint mojito." },
+  { id: "lunchbox",    cat: "Deals", num: "02", group: "solo",   serves: 1, name: "Lunch Box Deal",      price: 1149, img: "burger-zinger", imgs: ["burger-zinger", "fries", "drink-mojito"],           badge: "Lunch Special", models: ["zinger", "fries", "drink"],          includes: [["crispy", 1], ["perifries", 1], ["mojito", 1]], desc: "A crispy chicken lunch with a cold mint mojito." },
   { id: "chaibreak",   cat: "Deals", num: "03", group: "solo",   serves: 1, name: "Chai & Fries Break",  price: 649,  img: "fries",         imgs: ["chai-spiced", "fries"],                             models: ["chai", "fries"],                                             includes: [["kashmiri", 1], ["perifries", 1]], desc: "The perfect afternoon break." },
   { id: "chaicake",    cat: "Deals", num: "07", group: "solo",   serves: 1, name: "Chai & Cake",         price: 699,  img: "cake-redvelvet", imgs: ["chai-spiced", "cake-redvelvet"],                 badge: "Tea Time", models: ["chai", "redvelvet"],                       includes: [["kashmiri", 1], ["redvelvet", 1]], desc: "Kashmiri chai with a slice of red velvet." },
   { id: "coffeecake",  cat: "Deals", num: "08", group: "solo",   serves: 1, name: "Coffee & Cake",       price: 699,  img: "cake-tiramisu",  imgs: ["coffee-latte", "cake-tiramisu"],                 badge: "Coffee Break", models: ["cappuccino", "tiramisu"],               includes: [["cappuccino", 1], ["tiramisu", 1]], desc: "A classic cappuccino with tiramisu." },
+  { id: "pizzaparty",  cat: "Deals", num: "09", group: "duo",    serves: 2, name: "Pizza, Zinger & Wings", price: 1949, img: "pizza-tikka",   imgs: ["pizza-tikka", "burger-zinger", "wings"],         badge: "Party Pick", models: ["pizza", "zinger", "wings"],             includes: [["tikkapizza", 1], ["crispy", 1], ["wings", 1]], desc: "A medium tikka pizza, a zinger and hot wings." },
+  { id: "crunchtrio",  cat: "Deals", num: "10", group: "duo",    serves: 2, name: "Zinger, Crunch & Wings", price: 1549, img: "burger-crunch", imgs: ["burger-zinger", "burger-crunch", "wings"],       badge: "Crispy Trio", models: ["zinger", "crunch", "wings"],           includes: [["crispy", 1], ["crunch", 1], ["wings", 1]], desc: "Both crispy chicken burgers with hot wings." },
+  { id: "zingermeal",  cat: "Deals", num: "11", group: "solo",   serves: 1, name: "Zinger Meal",          price: 999,  img: "burger-zinger", imgs: ["burger-zinger", "chips", "drink-mojito"],        badge: "Solo Meal", models: ["zinger", "chips", "drink"],              includes: [["crispy", 1], ["chips", 1], ["mojito", 1]], desc: "Zinger burger with potato chips and a cold drink." },
+  { id: "wingsbucket", cat: "Deals", num: "12", group: "duo",    serves: 2, name: "Wings Bucket",         price: 1149, img: "wings",         imgs: ["wings", "chips"],                               badge: "Share It", models: ["wings", "chips", "wings"],                 includes: [["wings", 2], ["chips", 1]], desc: "12 hot wings with potato chips to share." },
+  { id: "crunchchips", cat: "Deals", num: "13", group: "solo",   serves: 1, name: "Crunch & Chips",       price: 799,  img: "burger-crunch", imgs: ["burger-crunch", "chips"],                       models: ["crunch", "chips"],                                           includes: [["crunch", 1], ["chips", 1]], desc: "Crunch burger with golden potato chips." },
   { id: "coffeedate",  cat: "Deals", num: "04", group: "duo",    serves: 2, name: "Coffee Date for Two", price: 999,  img: "coffee-cheers", imgs: ["coffee-cheers", "wings"],                           models: ["cappuccino", "wings", "cappuccino"],                         includes: [["cappuccino", 2], ["wings", 1]], desc: "Two cappuccinos and wings to share." },
   { id: "duodeal",     cat: "Deals", num: "05", group: "duo",    serves: 2, name: "Duo Deal",            price: 2599, img: "hero-burger",   imgs: ["burger-classic", "fries", "drink-icedcoffee"],      badge: "Popular", models: ["burger", "fries", "coldcoffee", "burger"],  includes: [["smash", 2], ["perifries", 2], ["coldcoffee", 2]], desc: "Two full smash burger meals with cold coffee." },
   { id: "familyfeast", cat: "Deals", num: "06", group: "family", serves: 4, name: "Family Feast",        price: 5999, img: "burger-classic", imgs: ["burger-classic", "wings", "fries", "drink-mojito"], badge: "Family Size", models: ["burger", "wings", "fries", "drink"],    includes: [["smash", 4], ["wings", 2], ["perifries", 4], ["mojito", 4]], desc: "Feeds the whole family: burgers, wings, fries and drinks." }
@@ -238,6 +256,7 @@ function renderMenu() {
   $("drinksGrid").innerHTML = MENU.filter(m => m.cat === "Drinks").map(cardHTML).join("");
   // Tea-time cakes section
   $("cakesGrid").innerHTML = MENU.filter(m => m.cat === "Cakes").map(cardHTML).join("");
+  $("iceGrid").innerHTML = MENU.filter(m => m.cat === "Ice Cream").map(cardHTML).join("");
 }
 
 /* ================= cart ================= */

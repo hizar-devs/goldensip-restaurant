@@ -19,7 +19,9 @@
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // repeatable randomness
 
   /* ---------- models ---------- */
-  function burger() {
+  // kind: "beef" (smash), "zinger" (crispy chicken + mayo) or "crunch" (crispy chicken + cheese + coleslaw)
+  function burger(kind = "beef") {
+    const chicken = kind !== "beef";
     const g = new T.Group();
     // bottom bun
     const bottom = lathe([[0, 0], [0.92, 0], [1.02, 0.07], [1.03, 0.18], [0.98, 0.25], [0, 0.25]], mat("#cf8435", 0.7));
@@ -29,11 +31,13 @@
     const p = pattyGeo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
-      if (r > 0.5) { const k = 1 + (rand() - 0.5) * 0.06; p.setX(i, x * k); p.setZ(i, z * k); }
+      const bump = chicken ? 0.16 : 0.06;                       // crispy chicken is much bumpier
+      if (r > 0.5) { const k = 1 + (rand() - 0.5) * bump; p.setX(i, x * k); p.setZ(i, z * k); if (chicken) p.setY(i, p.getY(i) + (rand() - 0.5) * 0.06); }
     }
     pattyGeo.computeVertexNormals();
-    const patty = new T.Mesh(pattyGeo, mat("#4a2513", 0.95));
+    const patty = new T.Mesh(pattyGeo, mat(chicken ? (kind === "zinger" ? "#c2672a" : "#d08a3b") : "#4a2513", chicken ? 0.8 : 0.95));
     patty.position.y = 0.37;
+    if (chicken) patty.scale.set(1.08, 1.25, 1.08);
     g.add(patty);
     // melted cheese: a square that droops at the corners
     const cheeseGeo = new T.PlaneGeometry(1.8, 1.8, 16, 16);
@@ -47,11 +51,27 @@
     const cheese = new T.Mesh(cheeseGeo, mat("#f6b91a", 0.35, 0, { side: T.DoubleSide }));
     cheese.rotation.y = Math.PI / 4;
     cheese.position.y = 0.5;
-    g.add(cheese);
-    // tomato
-    const tomato = new T.Mesh(new T.CylinderGeometry(0.92, 0.92, 0.08, 48), mat("#d8392a", 0.4));
-    tomato.position.y = 0.56;
-    g.add(tomato);
+    if (kind !== "zinger") g.add(cheese);
+    if (kind === "zinger") {
+      // creamy mayo
+      const mayo = new T.Mesh(new T.CylinderGeometry(0.98, 1.0, 0.06, 48), mat("#fff4dc", 0.4));
+      mayo.position.y = 0.55;
+      g.add(mayo);
+    } else if (kind === "crunch") {
+      // coleslaw
+      const slawGeo = new T.CylinderGeometry(1.02, 1.04, 0.1, 64, 1);
+      const sp = slawGeo.attributes.position;
+      for (let i = 0; i < sp.count; i++) sp.setY(i, sp.getY(i) + (rand() - 0.5) * 0.05);
+      slawGeo.computeVertexNormals();
+      const slaw = new T.Mesh(slawGeo, mat("#eef0d2", 0.7));
+      slaw.position.y = 0.57;
+      g.add(slaw);
+    } else {
+      // tomato
+      const tomato = new T.Mesh(new T.CylinderGeometry(0.92, 0.92, 0.08, 48), mat("#d8392a", 0.4));
+      tomato.position.y = 0.56;
+      g.add(tomato);
+    }
     // wavy lettuce
     const lettGeo = new T.CylinderGeometry(1.12, 1.12, 0.07, 96, 1);
     const l = lettGeo.attributes.position;
@@ -92,14 +112,15 @@
     return g;
   }
 
-  function fries() {
+  // plain = classic salted potato chips in a black carton (no peri peri)
+  function fries(plain = false) {
     const g = new T.Group();
-    // gold carton
-    const box = new T.Mesh(new T.CylinderGeometry(0.78, 0.52, 1.15, 4, 1, true), mat("#d4a017", 0.35, 0.35, { side: T.DoubleSide }));
+    // carton: gold for peri peri fries, black for potato chips
+    const box = new T.Mesh(new T.CylinderGeometry(0.78, 0.52, 1.15, 4, 1, true), plain ? mat("#1a0f0a", 0.5, 0.1, { side: T.DoubleSide }) : mat("#d4a017", 0.35, 0.35, { side: T.DoubleSide }));
     box.rotation.y = Math.PI / 4;
     box.position.y = 0.58;
     g.add(box);
-    const band = new T.Mesh(new T.CylinderGeometry(0.64, 0.6, 0.22, 4, 1, true), mat("#1a0f0a", 0.6, 0, { side: T.DoubleSide }));
+    const band = new T.Mesh(new T.CylinderGeometry(0.64, 0.6, 0.22, 4, 1, true), plain ? mat("#d4a017", 0.3, 0.7, { side: T.DoubleSide }) : mat("#1a0f0a", 0.6, 0, { side: T.DoubleSide }));
     band.rotation.y = Math.PI / 4;
     band.position.y = 0.42;
     band.scale.setScalar(1.02);
@@ -118,9 +139,9 @@
       f.scale.y = 0.8 + rand() * 0.4;
       g.add(f);
     }
-    // peri peri sprinkle
-    const dotGeo = new T.SphereGeometry(0.025, 6, 4), dotMat = mat("#c2361c", 0.6);
-    for (let i = 0; i < 24; i++) {
+    // peri peri sprinkle (salt flakes on plain chips)
+    const dotGeo = new T.SphereGeometry(0.025, 6, 4), dotMat = plain ? mat("#ffffff", 0.4) : mat("#c2361c", 0.6);
+    for (let i = 0; i < (plain ? 14 : 24); i++) {
       const d = new T.Mesh(dotGeo, dotMat);
       d.position.set((rand() - 0.5) * 0.8, 1.35 + rand() * 0.3, (rand() - 0.5) * 0.8);
       g.add(d);
@@ -323,7 +344,69 @@
   const redvelvet = () => cakeSlice({ sponge: "#9b1c2c", cream: "#fff4e6", top: "#fff4e6", topper: "strawberry" });
   const tiramisu = () => cakeSlice({ sponge: "#d9b27c", cream: "#f6ead6", top: "#5a3520", topper: "beans" });
 
-  const BUILDERS = { burger, fries, chai, cappuccino, wings, drink, coldcoffee, redvelvet, tiramisu };
+  // chicken tikka pizza on a wooden board
+  function pizza() {
+    const g = new T.Group();
+    const board = new T.Mesh(new T.CylinderGeometry(1.3, 1.3, 0.1, 48), mat("#7a4a26", 0.8));
+    board.position.y = 0.05;
+    g.add(board);
+    const handle = new T.Mesh(new T.BoxGeometry(0.5, 0.1, 0.3), mat("#7a4a26", 0.8));
+    handle.position.set(1.45, 0.05, 0);
+    g.add(handle);
+    const base = new T.Mesh(new T.CylinderGeometry(1.12, 1.14, 0.08, 48), mat("#e3a957", 0.7));
+    base.position.y = 0.14;
+    g.add(base);
+    const crust = new T.Mesh(new T.TorusGeometry(1.08, 0.09, 12, 64), mat("#d58e3c", 0.6));
+    crust.rotation.x = Math.PI / 2; crust.position.y = 0.2;
+    g.add(crust);
+    const cheese = new T.Mesh(new T.CylinderGeometry(1.0, 1.0, 0.04, 48), mat("#f7c95a", 0.45));
+    cheese.position.y = 0.2;
+    g.add(cheese);
+    // cheese bubbles
+    const bub = new T.SphereGeometry(1, 10, 6);
+    for (let i = 0; i < 22; i++) {
+      const b = new T.Mesh(bub, mat(i % 3 ? "#f9d675" : "#e8ad45", 0.45));
+      const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 0.9;
+      b.scale.set(0.09, 0.03, 0.09);
+      b.position.set(Math.cos(a) * r, 0.225, Math.sin(a) * r);
+      g.add(b);
+    }
+    // tikka chunks, onion rings, green chillies
+    const chunk = new T.BoxGeometry(0.14, 0.08, 0.12);
+    for (let i = 0; i < 14; i++) {
+      const c = new T.Mesh(chunk, mat("#a8481d", 0.6));
+      const a = rand() * Math.PI * 2, r = 0.15 + rand() * 0.75;
+      c.position.set(Math.cos(a) * r, 0.25, Math.sin(a) * r);
+      c.rotation.y = rand() * 3;
+      g.add(c);
+    }
+    for (let i = 0; i < 6; i++) {
+      const o = new T.Mesh(new T.TorusGeometry(0.1, 0.015, 6, 20), mat("#e7c9e4", 0.5));
+      const a = rand() * Math.PI * 2, r = 0.2 + rand() * 0.65;
+      o.rotation.x = Math.PI / 2; o.position.set(Math.cos(a) * r, 0.235, Math.sin(a) * r);
+      g.add(o);
+    }
+    for (let i = 0; i < 8; i++) {
+      const c = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.03, 10), mat("#3f8a2c", 0.5));
+      const a = rand() * Math.PI * 2, r = 0.2 + rand() * 0.7;
+      c.position.set(Math.cos(a) * r, 0.235, Math.sin(a) * r);
+      g.add(c);
+    }
+    // slice cuts
+    for (let i = 0; i < 4; i++) {
+      const cut = new T.Mesh(new T.BoxGeometry(2.0, 0.01, 0.015), mat("#b5762c", 0.7));
+      cut.position.y = 0.232; cut.rotation.y = i * Math.PI / 4;
+      g.add(cut);
+    }
+    g.rotation.x = 0.42; // tilt towards the viewer so the toppings show
+    g.scale.setScalar(0.74);
+    return g;
+  }
+  const zinger = () => burger("zinger");
+  const crunch = () => burger("crunch");
+  const chips = () => fries(true);
+
+  const BUILDERS = { burger, zinger, crunch, pizza, fries, chips, chai, cappuccino, wings, drink, coldcoffee, redvelvet, tiramisu };
 
   /* ---------- soft round shadow (no expensive shadow maps) ---------- */
   function shadowTexture() {
@@ -339,24 +422,36 @@
   }
   const shadowTex = shadowTexture();
 
-  /* ---------- one scene per deal card ---------- */
+  /* ---------- one scene per deal card, drawn by a shared renderer ---------- */
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scenes = [];
+  const DPR = Math.min(devicePixelRatio || 1, 1.75);
+
+  // ONE WebGL renderer for all cards (phones only allow a few 3D views per page)
+  let shared;
+  function sharedRenderer() {
+    if (shared !== undefined) return shared;
+    try {
+      shared = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      shared.setPixelRatio(DPR);
+      shared.outputColorSpace = T.SRGBColorSpace;
+      shared.toneMapping = T.ACESFilmicToneMapping;
+      shared.toneMappingExposure = 1.1;
+    } catch (e) { shared = null; }
+    return shared;
+  }
 
   function createScene(box) {
     const names = (box.dataset.models || "").split(",").filter(n => BUILDERS[n]);
     if (!names.length) return;
-    let renderer;
-    try {
-      renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
-    } catch (e) { return; } // no WebGL: keep the photos
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = T.SRGBColorSpace;
-    renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
-    renderer.domElement.setAttribute("aria-label", "3D model of the deal");
-    renderer.domElement.setAttribute("role", "img");
-    box.prepend(renderer.domElement);
+    const renderer = sharedRenderer();
+    if (!renderer) return; // no WebGL: keep the photos
+    // each card shows a plain 2D canvas; the one shared 3D renderer draws into it
+    const el = document.createElement("canvas");
+    const ctx = el.getContext("2d");
+    el.setAttribute("aria-label", "3D model of the deal");
+    el.setAttribute("role", "img");
+    box.prepend(el);
     box.classList.add("has-3d");
 
     const scene = new T.Scene();
@@ -399,7 +494,6 @@
 
     // drag to spin
     let drag = null, spin = 0, spinVel = 0;
-    const el = renderer.domElement;
     el.addEventListener("pointerdown", e => { drag = { x: e.clientX, spin }; el.setPointerCapture(e.pointerId); });
     el.addEventListener("pointermove", e => {
       if (!drag) return;
@@ -411,10 +505,12 @@
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
 
+    let W = 0, H = 0;
     function resize() {
       const w = box.clientWidth, h = box.clientHeight;
       if (!w || !h) return;
-      renderer.setSize(w, h, false);
+      W = w; H = h;
+      el.width = Math.round(w * DPR); el.height = Math.round(h * DPR);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
@@ -436,10 +532,14 @@
           if (c.userData.steam !== undefined) c.material.opacity = 0.1 + 0.1 * (0.5 + 0.5 * Math.sin(t * 2 + c.userData.steam));
         });
       });
+      if (!W) return;
+      renderer.setSize(W, H, false);
       renderer.render(scene, camera);
+      ctx.clearRect(0, 0, el.width, el.height);
+      ctx.drawImage(renderer.domElement, 0, 0, el.width, el.height);
     } };
     scenes.push(s);
-    new IntersectionObserver(([e]) => { s.visible = e.isIntersecting; }, { rootMargin: "100px" }).observe(box);
+    new IntersectionObserver(([e]) => { s.visible = e.isIntersecting && !box.closest("[hidden]"); }, { rootMargin: "100px" }).observe(box);
   }
 
   document.querySelectorAll(".deal-3d").forEach(createScene);

@@ -549,3 +549,7 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
 .fab-gift.has-prize { background: var(--gold); color: var(--black); }
 @keyframes giftWiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-14deg); } 90% { transform: rotate(12deg); } 95% { transform: rotate(-6deg); } }
 @media (max-width: 480px) { .fab-gift span { display: none; } .fab-gift { padding: 0 14px; } }
+
+/* ===== Ice cream ===== */
+.icecream { background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 214, 230, .06), transparent 70%), var(--black); }
+.icecream .card-img { aspect-ratio: 1 / 1; }
